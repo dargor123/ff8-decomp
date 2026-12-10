@@ -80,6 +80,8 @@ extern s32             D_800DD698;
 extern s32             D_800DD69C;
 extern s32             D_800C971C;
 
+extern s32 func_800BC218(s32, VECTOR *, SVECTOR *);
+
 /* Per-scene angle bias applied to a placed sprite fan. */
 extern s32 func_800BC5E0(s32 ctx);
 extern u8 *func_800BC744(u8 *dst, s32 idx);
