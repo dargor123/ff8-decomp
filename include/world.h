@@ -135,11 +135,11 @@ typedef enum {
 typedef struct {
     /* 0x00 */ VECTOR position;     /**< Slot world position (vx/vy/vz; vy compared to world camera angle). */
     /* 0x10 */ s8 marker;           /**< Scan terminator / type byte. */
-    /* 0x11 */ u8 unk11;
+    /* 0x11 */ s8 unk11;
     /* 0x12 */ s8 lookupIdx;        /**< Index into D_800DDB00 when >= 0. */
     /* 0x13 */ s8 unk13;
     /* 0x14 */ SVECTOR vec;         /**< First 8 bytes of the tail — vy/vz used by func_800BDxxx perturb-and-emit helpers. */
-    /* 0x1C */ u8 pad1C[8];
+    /* 0x1C */ SVECTOR unk1C;
     /* 0x24 */ s8 unk24;
     /* 0x25 */ u8 pad25[3];
 } SlotEntry; /* 0x28 = 40 bytes */
@@ -152,6 +152,8 @@ typedef struct {
 typedef struct {
     /* 0x00 */ u8 pad00[0x52];
     /* 0x52 */ u16 field52;
+    /* 0x54 */ u8 pad54[0xC];
+    /* 0x60 */ s8 unk60;
 } LookupTarget;
 
 /**
@@ -180,11 +182,6 @@ typedef struct {
     u32 length;
     Entry12 entries[1];
 } KeyBuffer;
-
-typedef struct {
-    u8 unk0;
-    u8 unk1;
-} ST_D_800C5984;
 
 /* world globals (we_object7) */
 extern s32 D_800C4D2C;
@@ -224,7 +221,7 @@ extern s32 D_800C5D54;
  * u32 byte-offsets to the actual entry payloads.
  */
 extern u8 *D_800C976C;
-extern ST_D_800C5984 D_800C5984[];
+extern u8 D_800C5984[][2];
 extern u16 D_800C5C44[];
 extern s32 D_800C97A4;
 extern s32 D_800C9878;
@@ -418,10 +415,7 @@ typedef struct {
 typedef struct {
     /* 0x00 */ VECTOR pos; // world position; func_800B01A0 projects it.
     /* 0x10 */ SVECTOR screen; // projected screen-space position (x, y, z).
-    /* 0x18 */ s16 unk18; // roll/twist angle — zeroed when target valid.
-    /* 0x1A */ s16 yaw; // yaw angle to target (atan2 + 0x800 bias).
-    /* 0x1C */ s16 pitch; // pitch angle to target.
-    /* 0x1E */ u8 pad1E[2];
+    /* 0x18 */ SVECTOR unk18;
     /* 0x20 */ s32 prevWord; // Snapshot of @c currWord, refreshed each tick.
     /* 0x24 */ s32 currWord;
     /* 0x28 */ s16 prevHalf; // Snapshot of @c currHalf.

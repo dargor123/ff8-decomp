@@ -64,10 +64,10 @@ void func_800B3868(ActorRecord *obj) {
             diff.vx = target->screen.vx - current->screen.vx;
             diff.vy = target->screen.vy - current->screen.vy;
             diff.vz = target->screen.vz - current->screen.vz;
-            current->unk18 = 0;
+            current->unk18.vx = 0;
             horizDist = SquareRoot0(diff.vz * diff.vz + diff.vx * diff.vx);
-            current->pitch = ratan2(-diff.vy, horizDist);
-            current->yaw = ratan2(-diff.vz, diff.vx) + 0x800;
+            current->unk18.vz = ratan2(-diff.vy, horizDist);
+            current->unk18.vy = ratan2(-diff.vz, diff.vx) + 0x800;
         }
     }
 }
