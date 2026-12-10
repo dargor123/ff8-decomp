@@ -12,6 +12,31 @@
 #include "world/we_object11.h"
 #include "psxsdk/libc.h"
 
+typedef struct {
+    /* 0x00 */ u8 pad[12];
+} WorldObjModelTriangle;
+
+typedef struct {
+    /* 0x00 */ u8 pad[16];
+} WorldObjModelQuad;
+
+/**
+ * 3D polygon data for world-map object models (part of wmsetXX.obj file).
+ *
+ * Each model contains the following structure:
+ * - Header (length = 8) - contains triangle, quad and vertex count
+ * - Triangles (length = triangleCount * @c WorldObjModelTriangle size)
+ * - Quads (length = quadCount * @c WorldObjModelQuad size)
+ * - Vertices (length = vertexCount * @c SVECTOR size)
+ */
+typedef struct {
+    /* 0x00 */ s16 triangleCount;
+    /* 0x02 */ s16 quadCount;
+    /* 0x04 */ u16 texturePage;
+    /* 0x06 */ u16 vertexCount;
+    /* 0x08 */ WorldObjModelTriangle triangles[1];
+} WorldObjModel;
+
 extern CVECTOR D_8009815C;
 extern s16 D_800C5928[][4];
 extern s8 D_800C5968[4];
@@ -26,6 +51,8 @@ extern s32 D_800DD6A0;
 extern TrackEntry D_800DD6F0[];
 
 static void func_800B0EAC(s8, MATRIX *, SVECTOR *, SVECTOR *, WorldPrimBank *);
+static POLY_FT3 *func_800B1174(WorldObjModel *model, SVECTOR *verts, POLY_FT3 *a, POLY_FT3 *b);
+static POLY_FT4 *func_800B13B8(WorldObjModel *model, SVECTOR *verts, POLY_FT4 *a, POLY_FT4 *b);
 
 /**
  * Store 3 screen coordinates to continuous addresses.
@@ -37,6 +64,17 @@ static void func_800B0EAC(s8, MATRIX *, SVECTOR *, SVECTOR *, WorldPrimBank *);
     :                                                    \
     : "r"(r0)                                            \
     : "memory")
+
+/**
+ * Store 3 screen coordinates to independent addresses.
+ */
+#define gte_stsz3( r0, r1, r2 ) __asm__ volatile (       \
+    "swc2   $17, 0( %0 );"                               \
+    "swc2   $18, 0( %1 );"                               \
+    "swc2   $19, 0( %2 )"                                \
+    :                                                    \
+    : "r"( r0 ), "r"( r1 ), "r"( r2 )                    \
+    : "memory" )
 
 /* 
  * Calculates lighting colors for three vertices (NCCT
@@ -1875,7 +1913,83 @@ void func_800B04CC(SVECTOR *unused1, MATRIX *m, WorldObjList *worldObjList, s32 
     D_800C9FD4 = (D_800C9FD4 >> 2) - 128;
 }
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object6", func_800B0EAC);
+void func_800B0EAC(s8 sectionId, MATRIX *m, SVECTOR *pos, SVECTOR *rot, WorldPrimBank *primBank) {
+    MATRIX mat;
+    SVECTOR ofs;
+    SVECTOR buf[256];
+    WorldObjModel *objModel;
+    void *quads;
+    SVECTOR *vertices;
+    SVECTOR *vecBase;
+    SVECTOR *vecPtr;
+    s32 i;
+    s32 val;
+
+    objModel = (void *)D_800C973C + D_800C973C[sectionId];
+    quads = (void *)&objModel->triangles[objModel->triangleCount];
+    vertices = quads + objModel->quadCount * sizeof(WorldObjModelQuad);
+    ApplyMatrixSV(m, pos, &ofs);
+    if (sectionId == 0x10) {
+        RotMatrixYXZ(rot, &mat);
+    } else {
+        RotMatrix(rot, &mat);
+    }
+    MulMatrix2(m, &mat);
+    mat.t[0] = m->t[0] + ofs.vx;
+    mat.t[1] = m->t[1] + ofs.vy;
+    mat.t[2] = m->t[2] + ofs.vz;
+    SetRotMatrix(&mat);
+    SetTransMatrix(&mat);
+    if (objModel->vertexCount > 128) {
+        vecBase = buf;
+        vecPtr = vecBase;
+    } else {
+        vecBase = (SVECTOR *)getScratchAddr(0);
+        vecPtr = vecBase;
+    }
+    for (i = 0; i < objModel->vertexCount; i += 3, vertices += 3, vecPtr += 3) {
+        gte_ldv3c(vertices);
+        gte_rtpt();
+        if (i != 0) {
+            val = vecPtr[-3].vx < 320U;
+            if (vecPtr[-3].vy < 240U) {
+                val |= 0x100;
+            }
+            vecPtr[-3].pad = val;
+            val = vecPtr[-2].vx < 320U;
+            if (vecPtr[-2].vy < 240U) {
+                val |= 0x100;
+            }
+            vecPtr[-2].pad = val;
+            val = vecPtr[-1].vx < 320U;
+            if (vecPtr[-1].vy < 240U) {
+                val |= 0x100;
+            }
+            vecPtr[-1].pad = val;
+        }
+        gte_stsxy3(&vecPtr[0].vx, &vecPtr[1].vx, &vecPtr[2].vx);
+        gte_stsz3(&vecPtr[0].vz, &vecPtr[1].vz, &vecPtr[2].vz);
+    }
+    val = vecPtr[-3].vx < 320U;
+    if (vecPtr[-3].vy < 240U) {
+        val |= 0x100;
+    }
+    vecPtr[-3].pad = val;
+    val = vecPtr[-2].vx < 320U;
+    if (vecPtr[-2].vy < 240U) {
+        val |= 0x100;
+    }
+    vecPtr[-2].pad = val;
+    val = vecPtr[-1].vx < 320U;
+    if (vecPtr[-1].vy < 240U) {
+        val |= 0x100;
+    }
+    vecPtr[-1].pad = val;
+    primBank->ft3.base = func_800B1174(objModel, vecBase, primBank->ft3.base, primBank->ft3.end);
+    primBank->ft4.base = func_800B13B8(objModel, vecBase, primBank->ft4.base, primBank->ft4.end);
+    SetRotMatrix(m);
+    SetTransMatrix(m);
+}
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object6", func_800B1174);
 
