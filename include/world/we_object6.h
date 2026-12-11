@@ -27,7 +27,7 @@ extern void func_800AEEB0(WorldObjList *arg0, ST_FUNC_800AEEB0 *arg1, ST_FUNC_80
 extern void func_800B04CC(SVECTOR *unused1, MATRIX *m, WorldObjList *worldObjList, s32 unused2);
 extern void func_800B164C(SceneState *st, Slot *slot, WorldObjList *objList, VECTOR *pos);
 extern void func_800B18B8(WorldObjList *objList, VECTOR *pos, SVECTOR *ang);
-extern s32  func_800B1BCC(u8 *p);
+extern s32 func_800B1BCC(WorldObjList *objList);
 
 extern s32 func_800B0010(u32 kind);
 extern s32 func_800B00D8(u32 kind);

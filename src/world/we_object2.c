@@ -535,10 +535,11 @@ void func_8009D840(s32 a0) {
  *
  * @param idx Index into the dialog slot table.
  */
-void func_8009D864(s32 idx) {
+s32 func_8009D864(s32 idx) {
     if (D_800C526C[idx].field00 != -1) {
-        getDialogChoice(D_800C526C[idx].field02);
+        return getDialogChoice(D_800C526C[idx].field02);
     }
+    return -1;
 }
 
 
