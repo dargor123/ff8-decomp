@@ -892,7 +892,7 @@ void func_8009DB88(ST_D_800C9758 *arg0) {
             val3 = CLAMP(val3, -127, 127);
             arg0->unk8[5] = val3;
         }
-        angleDelta = getAngleDelta(D_800C977A, D_800D239A);
+        angleDelta = getAngleDelta(D_800C977A, D_800D2390.tail.vy);
         if (angleDelta > 256) {
             arg0->unk8[6] = -127;
         } else if (angleDelta < -256) {
@@ -1063,7 +1063,7 @@ void func_8009E5C8(VECTOR *camPosition, ST_D_800C9758 *arg1, SVECTOR *camScratch
             }
             D_800C4D40 += val;
             if (D_800C4D38 == 50 && D_800C4D3C == 0 && D_800D23D8[0] == 0) {
-                s32 angle = getAngleDelta(D_800C977A, D_800D239A);
+                s32 angle = getAngleDelta(D_800C977A, D_800D2390.tail.vy);
                 val2 -= abs((s16)angle >> 3);
             } else if (D_800D23D8[0] == 13) {
                 s32 angle = getAngleDelta(D_800D2468, D_800C977A);
@@ -1233,7 +1233,7 @@ void func_8009E5C8(VECTOR *camPosition, ST_D_800C9758 *arg1, SVECTOR *camScratch
         )
     ) {
         if (D_800C4D3C == 0) {
-            s16 angle = getAngleDelta(D_800C977A, D_800D239A);
+            s16 angle = getAngleDelta(D_800C977A, D_800D2390.tail.vy);
             s16 val1 = abs(angle >> 1);
             val1 = CLAMP(val1, 0, 128);
             if (abs(angle) < 64) {
@@ -1274,7 +1274,7 @@ void func_8009E5C8(VECTOR *camPosition, ST_D_800C9758 *arg1, SVECTOR *camScratch
             }
         }
     } else if (D_800C4D38 < 10 || D_800C4D38 == 128 || D_800C4D38 == 49) {
-        s16 angle = getAngleDelta(D_800C977A, D_800D239A);
+        s16 angle = getAngleDelta(D_800C977A, D_800D2390.tail.vy);
         s16 val1 = abs(angle >> 2);
 
         val1 = CLAMP(val1, 0, 128);
@@ -1494,7 +1494,7 @@ void func_8009F6EC(void) {
         if (D_800C4D3C == 1) {
             target = D_800C5346;
         } else {
-            target = D_800D239A;
+            target = D_800D2390.tail.vy;
         }
         cur = D_800D2390.tail.vy;
         raw = target - cur;

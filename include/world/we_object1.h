@@ -56,6 +56,14 @@ typedef struct {
     s8 unk8[8];
 } ST_D_800C9758; /* 0x10 bytes */
 
+typedef struct {
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ s16 unk8;
+    /* 0x0A */ u8 unkA;
+    /* 0x0B */ u8 unkB;
+} ST_D_800D2120; /* 0xC bytes */
+
 extern u8        D_800C4DCC[];
 extern u8        D_800C4FD3;
 extern u8        D_800C4FD4;
@@ -91,7 +99,7 @@ extern VECTOR D_800C9700;
 extern s32       D_800C9714;
 extern ST_D_800C9758 D_800C9758[];        /* 15-byte light-matrix work buffer */
 extern u32      *D_800C97A0;
-extern void *D_800D2120;
+extern ST_D_800D2120 *D_800D2120;
 extern void *D_800CA034;
 extern void *D_800D228C;
 extern void *D_800C9E84;

@@ -7,6 +7,7 @@
 /* File-private world data. */
 extern u8 *D_800C96C8;
 
+extern void func_800B438C(Slot *slot, s32 mode);
 extern s32 func_800B454C(s32, s32);
 extern s32  func_800B4AA0(void);
 extern void func_800B56A0(void);

@@ -77,7 +77,6 @@ extern u16 (*D_800C9EE4)[8];
 extern u16 (*D_800D2124)[8];
 extern void *D_800D2234;
 extern u8 D_800D2260;
-extern s16 D_800D2394;
 
 static void func_8009BFA0(DVECTOR *coords, s16 count);
 static u8 func_8009C870(void);
@@ -428,7 +427,7 @@ void func_80099F78(void) {
         s32 r;
         s32 v;
         func_8009D16C(4);
-        v = abs(D_800D2394) >> 6;
+        v = abs(D_800D2390.head.vz) >> 6;
         r = CLAMP(v, 0, 127);
         pan = 127 - (r >> 1);
         pan = CLAMP(pan, 90, 126);
@@ -767,7 +766,7 @@ s32 func_8009AEE4(s32 mode) {
         if ((D_800C4D8C * 11) << 13 > D_800C4F4C[mode].fieldC) {
             if (D_800C4D38 == 50 && D_800C5268 < 0) {
                 func_8009FF70(50, D_800C4D3C, buf2);
-                if (D_800D2394 == buf2[2]) {
+                if (D_800D2390.head.vz == buf2[2]) {
                     D_800C5268 = 0;
                 }
             }
@@ -1256,7 +1255,7 @@ static void func_8009BFA0(DVECTOR *coords, s16 count) {
  * local vector. The matrix is normally the global @c D_800C9838, but a per-frame
  * matrix from @c func_800ACD38 is used instead when a special mode is active:
  * @c D_800C4D38 == 0x32, @c D_800C4D3C == 0, @c D_800D23D8[0] == 0, and the angle
- * from @c getAngleDelta(D_800C977A, D_800D239A) is within @c ±0x241.
+ * from @c getAngleDelta(D_800C977A, D_800D2390.tail.vy) is within @c ±0x241.
  *
  * The transformed offset's X and Z are added to the base position @c D_800C9868
  * to form @c D_800D23C0 (Z cleared), then the rotation and translation matrices
@@ -1270,7 +1269,7 @@ void func_8009C070(void) {
     s32 v;
 
     localA = D_800980DC;
-    angle = getAngleDelta(D_800C977A, D_800D239A);
+    angle = getAngleDelta(D_800C977A, D_800D2390.tail.vy);
     /* Special mode when the three flags hold and the angle's absolute value (in
        @c v) is within ±0x241 of zero — build a per-frame matrix; else use the
        global one. @c v is assigned in the condition so the lazy @c abs() compares
@@ -1363,7 +1362,7 @@ void func_8009C294(s32 cmd) {
     }
     func_8009D630();
     if (D_800C4D64 != 0) {
-        D_800D226C->unk6C = (D_800D226C->unk6C & ~0x100) | ((D_800C4D64->textureFlags << 5) & 0x100);
+        *(u32 *)&D_800D226C->unk6C[0] = (*(u32 *)&D_800D226C->unk6C[0] & ~0x100) | ((D_800C4D64->textureFlags << 5) & 0x100);
     }
     g_worldTransfer.mode = WORLD_EXIT_TO_FIELD;
     g_worldTransfer.param.entrance.entranceIndex = cmd;
