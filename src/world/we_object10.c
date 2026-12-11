@@ -711,9 +711,9 @@ next:
  *        and @c worldPosToCell.
  *
  * Reads a byte from @p byteIn and uses it to choose a rotation source:
- *  - @c 1: @c &D_800DD6C0->vecA
- *  - @c 2 or @c 3: @c &D_800DD6C0->vecB
- *  - @c 4: @c &D_800DD6E4->vecB
+ *  - @c 1: @c &D_800DD6A8[0].entries[1]
+ *  - @c 2 or @c 3: @c &D_800DD6A8[0].entries[2]
+ *  - @c 4: @c &D_800DD6A8[1].entries[2]
  *  - anything else: skip the rotation copy
  *
  * The selected source is fed through @c func_800BC51C(src, transform)
@@ -725,11 +725,11 @@ void func_800BE8B0(u8 *byteIn, VECTOR *transform, u8 *output) {
     u8 byte = *byteIn;
     VECTOR buf;
     if (byte == 1) {
-        func_800BC51C(&D_800DD6C0->vecA, transform);
+        func_800BC51C(&D_800DD6A8[0].entries[1], transform);
     } else if (byte == 2 || byte == 3) {
-        func_800BC51C(&D_800DD6C0->vecB, transform);
+        func_800BC51C(&D_800DD6A8[0].entries[2], transform);
     } else if (byte == 4) {
-        func_800BC51C(&D_800DD6E4->vecB, transform);
+        func_800BC51C(&D_800DD6A8[1].entries[2], transform);
     }
     func_800BC544(transform, &buf);
     worldPosToCell(&buf, output);

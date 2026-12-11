@@ -23,7 +23,7 @@ static void func_800AB8C0(u32 arg0, u32 arg1);
  * (mode == 0 → one iteration of kind 1; mode != 0 → kind 0 then kind 1):
  *
  *  -# Build an SVECTOR rotation with @c vz = D_800C977A+0x400 (kind 0)
- *     or @c D_800D239A-0x600 (kind 1), call @c RotMatrix, push to GTE.
+ *     or @c D_800D2390.tail.vy-0x600 (kind 1), call @c RotMatrix, push to GTE.
  *  -# Project 4 corner offsets through the matrix via @c gte_mvmva and
  *     add @p screenX / @p screenY to get screen-space XYs.
  *  -# Seed the slot's @c P_TAG (len=9, code=0x2C/0x2E), RGB=(0x80x3),
@@ -63,7 +63,7 @@ void func_800AB540(s32 screenX, s32 screenY, s32 mode) {
         if (i == 0) {
             rot.vz = D_800C977A;
         } else {
-            rot.vz = D_800D239A;
+            rot.vz = D_800D2390.tail.vy;
         }
         {
             s32 v = rot.vz;

@@ -290,7 +290,6 @@ extern s32           *D_800C9744;        /**< Texture-strip animation block: a N
                                               table; each offset, relative to this pointer, locates one
                                               strip record (see func_800A7B38). */
 extern SVECTOR        D_800C9E38;     /**< Per-frame camera movement deltas ([0]=x, [2]=z); cleared on world init (we_object1), fed to the particle camera-follow drift (we_object4). */
-extern s16            D_800D239A;
 extern CVECTOR        D_800DB0D0[3];    /**< Map-view HUD palette (copied from D_800C5448 by
                                                func_800ABC98): three RGB stops, dark to light.
                                                func_800A8A28 spans them as the backdrop gradient
@@ -463,7 +462,7 @@ typedef struct {
     /* 0x02 */ u8 pad02[0x1E];
 } KeyframeNode;                      /* 0x20 bytes */
 
-extern ActorRecord D_800DD6A8[];
+extern ActorRecord D_800DD6A8[2];
 
 /**
  * @brief Slot in the 64-entry world-particle pool at @c D_800D9CB0.
@@ -579,7 +578,7 @@ typedef struct {
                                        saves the whole record here on a cold
                                        start and restores @c cmd from it on a
                                        warm one. */
-    /* 0x6C */ s32 unk6C;         /**< Flags word; see SLOT_FLAG_CMD_MIRROR. */
+    /* 0x6C */ u8 unk6C[4];         /**< Flags word; see SLOT_FLAG_CMD_MIRROR. */
     /* 0x70 */ u8 pad70[0x4];
     /* 0x74 */ u32 flags[2];      /**< 64-bit flag set (low/high). */
     /* 0x7C */ u8 bytes[2];       /**< Action bytes selectable by 0xFF2E. */
@@ -617,21 +616,6 @@ typedef struct {
 extern BattleSceneCtx D_800CA040;       /**< Worldmap "no-battle" sentinel — also functions as an empty BattleSceneCtx. */
 extern s16         D_800C53B8[];        /**< Bone-id table (used by we_object4). */
 extern s32 func_800BEFC4(void);
-
-/**
- * @brief Pair of rotation source vectors at known offsets. Pointed to by
- *        @c D_800DD6C0 / @c D_800DD6E4. The leading @c 0x34 bytes and the
- *        gap between the two vectors are not yet modeled.
- */
-typedef struct {
-    /* 0x00 */ u8     unk00[0x34];
-    /* 0x34 */ VECTOR vecA;
-    /* 0x44 */ u8     unk44[0x24];
-    /* 0x68 */ VECTOR vecB;
-} RotationSources;
-
-extern RotationSources *D_800DD6C0;
-extern RotationSources *D_800DD6E4;
 
 /**
  * @brief Two back-to-back offset arrays at the start of the string-table blob
