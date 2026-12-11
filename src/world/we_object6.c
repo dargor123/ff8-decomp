@@ -12,13 +12,24 @@
 #include "world/we_object11.h"
 #include "psxsdk/libc.h"
 
+/**
+ * Triangle from a world-map object model (part of wmsetXX.obj file).
+ */
 typedef struct {
-    /* 0x00 */ u8 pad[12];
-} WorldObjModelTriangle;
+    /* 0x00 */ u8 vertices[3];
+    /* 0x03 */ u8 semitransp;
+    /* 0x04 */ u16 uv0;
+    /* 0x06 */ u16 uv1;
+    /* 0x08 */ u16 uv2;
+    /* 0x0A */ u16 clut;
+} WorldObjModelTriangle; /* 0xC bytes */
 
+/**
+ * Quad from a world-map object model (part of wmsetXX.obj file).
+ */
 typedef struct {
     /* 0x00 */ u8 pad[16];
-} WorldObjModelQuad;
+} WorldObjModelQuad; /* 0x10 bytes */
 
 /**
  * 3D polygon data for world-map object models (part of wmsetXX.obj file).
@@ -51,7 +62,7 @@ extern s32 D_800DD6A0;
 extern TrackEntry D_800DD6F0[];
 
 static void func_800B0EAC(s8, MATRIX *, SVECTOR *, SVECTOR *, WorldPrimBank *);
-static POLY_FT3 *func_800B1174(WorldObjModel *model, SVECTOR *verts, POLY_FT3 *a, POLY_FT3 *b);
+static POLY_FT3 *func_800B1174(WorldObjModel *model, SVECTOR *verts, POLY_FT3 *poly, POLY_FT3 *polyEnd);
 static POLY_FT4 *func_800B13B8(WorldObjModel *model, SVECTOR *verts, POLY_FT4 *a, POLY_FT4 *b);
 
 /**
@@ -66,7 +77,7 @@ static POLY_FT4 *func_800B13B8(WorldObjModel *model, SVECTOR *verts, POLY_FT4 *a
     : "memory")
 
 /**
- * Store 3 screen coordinates to independent addresses.
+ * Store 3 screen coordinates to separate addresses.
  */
 #define gte_stsz3( r0, r1, r2 ) __asm__ volatile (       \
     "swc2   $17, 0( %0 );"                               \
@@ -75,6 +86,16 @@ static POLY_FT4 *func_800B13B8(WorldObjModel *model, SVECTOR *verts, POLY_FT4 *a
     :                                                    \
     : "r"( r0 ), "r"( r1 ), "r"( r2 )                    \
     : "memory" )
+
+/*
+ * Load 3 screen coordinates from separate addresses.
+ */
+#define gte_ldsz3( r0, r1, r2 ) __asm__ volatile (       \
+    "mtc2   %0, $17;"                                    \
+    "mtc2   %1, $18;"                                    \
+    "mtc2   %2, $19"                                     \
+    :                                                    \
+    : "r"( r0 ), "r"( r1 ), "r"( r2 ) )
 
 /* 
  * Calculates lighting colors for three vertices (NCCT
@@ -1991,7 +2012,61 @@ void func_800B0EAC(s8 sectionId, MATRIX *m, SVECTOR *pos, SVECTOR *rot, WorldPri
     SetTransMatrix(m);
 }
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object6", func_800B1174);
+static POLY_FT3 *func_800B1174(WorldObjModel *model, SVECTOR *verts, POLY_FT3 *poly, POLY_FT3 *polyEnd) {
+    WorldObjModelTriangle *tri;
+    SVECTOR *vert0;
+    SVECTOR *vert1;
+    SVECTOR *vert2;
+    BattleSceneCtx *ctx;
+    s32 gteRes1;
+    s32 gteRes2;
+    s32 mask1;
+    s32 mask2;
+    s32 idx;
+    s32 i;
+    tri = model->triangles;
+    for (i = 0; i < model->triangleCount && poly < polyEnd - 1; i++, tri++) {
+        vert0 = &verts[tri->vertices[0]];
+        vert1 = &verts[tri->vertices[1]];
+        vert2 = &verts[tri->vertices[2]];
+        gte_ldsxy3(*(s32 *)&vert0->vx, *(s32 *)&vert1->vx, *(s32 *)&vert2->vx);
+        gte_nclip();
+        if ((vert0->pad | vert1->pad | vert2->pad) != 0x101) {
+            continue;
+        }
+        poly->r0 = D_800DB0DC.r;
+        poly->g0 = D_800DB0DC.g;
+        poly->b0 = D_800DB0DC.b;
+        if (tri->semitransp & 1) {
+            poly->code |= 2;
+        } else {
+            poly->code &= 0xFD;
+        }
+        gte_stopz(&gteRes1);
+        if (gteRes1 <= 0) {
+            continue;
+        }
+        gte_ldsz3(vert0->vz, vert1->vz, vert2->vz);
+        gte_avsz3();
+        gte_stotz(&gteRes2);
+        if (gteRes2 >= 0x2000U) {
+            continue;
+        }
+        gte_stsxy3_ft3(poly);
+        *(u32 *)&poly->u0 = (tri->clut << 0x10) | tri->uv0;
+        *(u32 *)&poly->u1 = (model->texturePage << 0x10) | tri->uv1;
+        *(u32 *)&poly->u2 = tri->uv2;
+        idx = gteRes2 >> 1;
+        ctx = (BattleSceneCtx *)(idx * 4 + (u32)D_800D244C);
+        mask1 = 0xFFFFFF;
+        mask2 = 0xFF000000;
+        poly->tag = (poly->tag & mask2) | (ctx->primList[0] & mask1);
+        ctx->primList[0] = (ctx->primList[0] & mask2) | ((u32)poly & mask1);
+        poly++;
+        if ((u32)ctx & mask1) { ctx++; ctx--; } // match hack
+    }
+    return poly;
+}
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object6", func_800B13B8);
 
