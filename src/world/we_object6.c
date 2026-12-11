@@ -73,6 +73,7 @@ extern TrackEntry D_800DD6F0[];
 static void func_800B0EAC(s8, MATRIX *, SVECTOR *, SVECTOR *, WorldPrimBank *);
 static POLY_FT3 *func_800B1174(WorldObjModel *model, SVECTOR *verts, POLY_FT3 *poly, POLY_FT3 *polyEnd);
 static POLY_FT4 *func_800B13B8(WorldObjModel *model, SVECTOR *verts, POLY_FT4 *poly, POLY_FT4 *polyEnd);
+static void func_800B1FD0(WorldObjList *objList, s32 idx);
 
 /**
  * Store 3 screen coordinates to continuous addresses.
@@ -194,7 +195,7 @@ void func_800ACC68(MATRIX *outMat, SVECTOR *angles, SVECTOR *rotBuf, SVECTOR *of
  *        halfword, then forward to @c func_800ACC68.
  *
  * Steps:
- *  1. Compute @c delta = @c getAngleDelta(@c D_800C977A,
+ *  1. Compute @c delta = @c getAngleDelta(@c D_800C9770[1].vy,
  *     @c D_800D2390.tail.vy) @c >> @c 1 — half the signed result.
  *  2. Snapshot @c D_800D2390.tail into a local SVECTOR via
  *     @c memcpy. The source is cast to @c (u8 @c *) so the compiler
@@ -214,7 +215,7 @@ void func_800ACD38(MATRIX *outMat) {
     SVECTOR buf;
     s32 delta;
 
-    delta = getAngleDelta(D_800C977A, D_800D2390.tail.vy) >> 1;
+    delta = getAngleDelta(D_800C9770[1].vy, D_800D2390.tail.vy) >> 1;
 
     memcpy(&buf, (u8 *)&D_800D2390.tail, sizeof(buf));
 
@@ -1390,7 +1391,7 @@ static s32 func_800AF28C(ScriptOp *p) {
                 vec1.vy = D_800DBFB8[D_800C4D7C].position.vy - vec2.vy;
                 vec1.vz = D_800DBFB8[D_800C4D7C].position.vz - vec2.vz;
                 ratan = ratan2(-vec1.vz, vec1.vx);
-                angle = getAngleDelta(ratan, D_800C977A);
+                angle = getAngleDelta(ratan, D_800C9770[1].vy);
                 if (angle > 512) {
                     result = -1;
                 }
@@ -1418,7 +1419,7 @@ static s32 func_800AF28C(ScriptOp *p) {
                 vec1.vy = D_800DBFB8[D_800C4D7C].position.vy - vec2.vy;
                 vec1.vz = D_800DBFB8[D_800C4D7C].position.vz - vec2.vz;
                 ratan = ratan2(-vec1.vz, vec1.vx);
-                angle = getAngleDelta(ratan, D_800C977A);
+                angle = getAngleDelta(ratan, D_800C9770[1].vy);
                 if (angle > 512) {
                     result = -1;
                 }
@@ -2331,7 +2332,32 @@ s32 func_800B1BCC(WorldObjList *objList) {
     return ret;
 }
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object6", func_800B1FD0);
+static void func_800B1FD0(WorldObjList *objList, s32 idx) {
+    u8 pad[16];
+    u32 val;
+    s32 i;
+    SVECTOR *vec;
+
+    for (i = 0; i < D_800C5B50; i++) {
+        val = func_800B00D8(D_800DBFB8[i].marker);
+        if (val < 10 || val == 128) {
+            D_800C5C18 = i;
+            break;
+        }
+    }
+    objList->header[0] = 0;
+    D_800C4D38 = val;
+    D_800C4D2C = 0x80000000;
+    D_800C9868.vx = D_800CA034[idx].x;
+    D_800C9868.vy = D_800CA034[idx].y;
+    D_800C9868.vz = D_800CA034[idx].z;
+    vec = &D_800C9770[1];
+    vec->vx = 0;
+    vec->vy = 0;
+    vec->vz = 0;
+    func_800B18B8(objList, &D_800C9868, D_800C9770);
+    D_800C9878 = 0;
+}
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object6", func_800B20E4);
 

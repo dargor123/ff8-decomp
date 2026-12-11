@@ -1255,7 +1255,7 @@ static void func_8009BFA0(DVECTOR *coords, s16 count) {
  * local vector. The matrix is normally the global @c D_800C9838, but a per-frame
  * matrix from @c func_800ACD38 is used instead when a special mode is active:
  * @c D_800C4D38 == 0x32, @c D_800C4D3C == 0, @c D_800D23D8[0] == 0, and the angle
- * from @c getAngleDelta(D_800C977A, D_800D2390.tail.vy) is within @c ±0x241.
+ * from @c getAngleDelta(D_800C9770[1].vy, D_800D2390.tail.vy) is within @c ±0x241.
  *
  * The transformed offset's X and Z are added to the base position @c D_800C9868
  * to form @c D_800D23C0 (Z cleared), then the rotation and translation matrices
@@ -1269,7 +1269,7 @@ void func_8009C070(void) {
     s32 v;
 
     localA = D_800980DC;
-    angle = getAngleDelta(D_800C977A, D_800D2390.tail.vy);
+    angle = getAngleDelta(D_800C9770[1].vy, D_800D2390.tail.vy);
     /* Special mode when the three flags hold and the angle's absolute value (in
        @c v) is within ±0x241 of zero — build a per-frame matrix; else use the
        global one. @c v is assigned in the condition so the lazy @c abs() compares
@@ -1349,8 +1349,8 @@ void func_8009C294(s32 cmd) {
 
     if ((D_800C4D38 == 0x32 || D_800C4D38 == 0x30) &&
         ((cmd & 0xFFFF) == 0x2C || (cmd & 0xFFFF) == 0x41 || (cmd & 0xFFFF) == 0x11)) {
-        if (func_800A2D50(0, (s16)func_800BEC1C(D_800C4D38), D_800C9778, 0, 0, 0) &&
-            func_800A2D50(D_800C4D38, 0, D_800C9778, 0, 0, 0)) {
+        if (func_800A2D50(0, (s16)func_800BEC1C(D_800C4D38), &D_800C9770[1], 0, 0, 0) &&
+            func_800A2D50(D_800C4D38, 0, &D_800C9770[1], 0, 0, 0)) {
             u8 *D_800780D8 = (u8*)&g_gameState.fieldVars;
             D_800780D8[0x108] &= ~0x20;
             D_800D23D8[0x66] &= ~0x20;

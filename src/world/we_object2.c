@@ -881,7 +881,7 @@ void func_8009DB88(ST_D_800C9758 *arg0) {
             }
         }
         D_800D2468 = ratan2(vec.vx, vec.vz);
-        angleDelta = getAngleDelta(D_800D2468, D_800C977A);
+        angleDelta = getAngleDelta(D_800D2468, D_800C9770[1].vy);
         if (abs(angleDelta) >= 256 && D_800C4DC4 == 0) {
             arg0->unk8[3] = 0;
         }
@@ -893,7 +893,7 @@ void func_8009DB88(ST_D_800C9758 *arg0) {
             val3 = CLAMP(val3, -127, 127);
             arg0->unk8[5] = val3;
         }
-        angleDelta = getAngleDelta(D_800C977A, D_800D2390.tail.vy);
+        angleDelta = getAngleDelta(D_800C9770[1].vy, D_800D2390.tail.vy);
         if (angleDelta > 256) {
             arg0->unk8[6] = -127;
         } else if (angleDelta < -256) {
@@ -1064,10 +1064,10 @@ void func_8009E5C8(VECTOR *camPosition, ST_D_800C9758 *arg1, SVECTOR *camScratch
             }
             D_800C4D40 += val;
             if (D_800C4D38 == 50 && D_800C4D3C == 0 && D_800D23D8[0] == 0) {
-                s32 angle = getAngleDelta(D_800C977A, D_800D2390.tail.vy);
+                s32 angle = getAngleDelta(D_800C9770[1].vy, D_800D2390.tail.vy);
                 val2 -= abs((s16)angle >> 3);
             } else if (D_800D23D8[0] == 13) {
-                s32 angle = getAngleDelta(D_800D2468, D_800C977A);
+                s32 angle = getAngleDelta(D_800D2468, D_800C9770[1].vy);
                 if (D_800C4DC0 != 0) {
                     angle = 0;
                 }
@@ -1234,7 +1234,7 @@ void func_8009E5C8(VECTOR *camPosition, ST_D_800C9758 *arg1, SVECTOR *camScratch
         )
     ) {
         if (D_800C4D3C == 0) {
-            s16 angle = getAngleDelta(D_800C977A, D_800D2390.tail.vy);
+            s16 angle = getAngleDelta(D_800C9770[1].vy, D_800D2390.tail.vy);
             s16 val1 = abs(angle >> 1);
             val1 = CLAMP(val1, 0, 128);
             if (abs(angle) < 64) {
@@ -1264,7 +1264,7 @@ void func_8009E5C8(VECTOR *camPosition, ST_D_800C9758 *arg1, SVECTOR *camScratch
             D_800D2390.tail.vy += D_800C5372 >> 3;
         }
         if (D_800C4D38 == 50 && D_800D23D8[0] == 0) {
-            s32 val1 = func_800A0000(50, D_800C4D3C, D_800C9772);
+            s32 val1 = func_800A0000(50, D_800C4D3C, D_800C9770[0].vy);
             s16 val2 = val1 - D_800D2390.tail.vx;
             if (val2 > 32) {
                 D_800D2390.tail.vx += 32;
@@ -1275,7 +1275,7 @@ void func_8009E5C8(VECTOR *camPosition, ST_D_800C9758 *arg1, SVECTOR *camScratch
             }
         }
     } else if (D_800C4D38 < 10 || D_800C4D38 == 128 || D_800C4D38 == 49) {
-        s16 angle = getAngleDelta(D_800C977A, D_800D2390.tail.vy);
+        s16 angle = getAngleDelta(D_800C9770[1].vy, D_800D2390.tail.vy);
         s16 val1 = abs(angle >> 2);
 
         val1 = CLAMP(val1, 0, 128);

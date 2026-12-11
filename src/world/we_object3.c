@@ -806,7 +806,7 @@ void renderWorldMapFrame(void) {
         gte_SetTransMatrix(&D_800C9838);
         if (((z >= 0) && (((u32) (D_800D23D8[0] - 1)) >= 2)) && (D_800D23D8[0] != 0xD)) {
             D_800C4D7C = z;
-            D_800C9772 = D_800C9870.half;
+            D_800C9770[0].vy = D_800C9870.half;
             if (D_800C4D38 == 0x32) {
                 D_800C4D40 = 0;
             }
@@ -2027,7 +2027,7 @@ WorldBlockPolygon *glyphAt(GlyphQuery *v, AngleSlot *out) {
  * of the primary rotation, and @c pos is the anchor the five sprites are spread
  * around. The spread itself is built exactly as @c placeWorldSpriteFan does —
  * @c func_800B5ADC supplies four offsets for the current map's scene and
- * @c func_800BC5E0 a per-scene angle bias applied on top of @c D_800C977A, the
+ * @c func_800BC5E0 a per-scene angle bias applied on top of @c D_800C9770[1].vy, the
  * camera-follow heading. Every sprite is re-projected with @c worldPosToCell and
  * marked placed. A final pass overwrites all five heights with @p h, which is
  * what settles the fan onto the terrain.
@@ -2067,7 +2067,7 @@ static void func_800A39BC(WorldSprite *out, s16 h) {
     rot = ang;
     pos = out->pos;
     ctx = func_800B0010(D_800C4D38);
-    angBase = D_800C977A;
+    angBase = D_800C9770[1].vy;
     ctx = (s16)ctx;
     pv = &v;
     RotMatrix(&rot, &m);
@@ -2177,7 +2177,7 @@ static s32 func_800A3C9C(WorldSpriteRec *rec, u32 mode) {
             }
         }
         cam->vy = v;
-        /* Read back through the array, not the D_800C9772 alias: naming the alias
+        /* Read back through the array, not the D_800C9770[0].vy alias: naming the alias
            hides the store from cse, which then hoists this load above it. */
         yaw = D_800C9770[0].vy;
     } else if (mode == 0x30) {
