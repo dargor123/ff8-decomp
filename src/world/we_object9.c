@@ -973,7 +973,7 @@ s32 func_800BCF84(s32 id, s32 param) {
 
 
 /** Checks if a counter has reached threshold 0xBB8. */
-s32 func_800BD040(void) {
+s32 func_800BD040(s32 unused) {
     return g_gameState.mainData.party.gil >= 0xBB8;
 }
 
@@ -1250,32 +1250,33 @@ void func_800BD540(Entity *e) {
 
 
 /**
- * @brief Classify a @c SlotTarget against an expected @p kind.
+ * @brief Classify a @c ActorRecord against an expected @p kind.
  *
  * Returns a small result code:
  *   - -1: @p kind is 0xFF, mismatch, or out-of-zone.
- *   - For @p kind == 0: 0 when @c sb1F == 1; 1 when @c sb1E == -1 && @c sb1F == 0.
- *   - For @p kind == 1: 2 when @c sb1F == 1.
+ *   - For @p kind == 0: 0 when @c unk1F == 1; 1 when @c flag1E == -1 && @c unk1F == 0.
+ *   - For @p kind == 1: 2 when @c unk1F == 1.
  *   - Any other @p kind: -1.
  *
  * The @c byte3 "zone" byte must be 1 or 2 for any non-default return.
  */
-s32 func_800BD640(u8 kind, SlotTarget *t) {
+s32 func_800BD640(u8 kind, ActorRecord *t) {
     s32 result = -1;
 
     if (kind == 0xFF) {
         return -1;
     }
     if (kind == 0) {
-        if ((u32)(t->byte3 - 1) < 2) {
-            if (t->sb1F == 1) {
+        if ((t->unk03 - 1) < 2U) {
+            s32 tmp = t->unk1F;
+            if (tmp == 1) {
                 result = 0;
-            } else if (t->sb1E == -1 && t->sb1F == 0) {
+            } else if (t->flag1E == -1 && tmp == 0) {
                 result = 1;
             }
         }
     } else if (kind == 1) {
-        if ((u32)(t->byte3 - 1) < 2 && t->sb1F == 1) {
+        if ((t->unk03 - 1) < 2U && t->unk1F == 1) {
             result = 2;
         }
     }
