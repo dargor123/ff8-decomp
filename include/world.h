@@ -278,7 +278,6 @@ extern s16            D_800C53E4[];
 extern s16            D_800C53EC[];
 extern u8            *D_800C96D0;
 extern s32            D_800C9710;
-extern s16            D_800C977A;
 extern s32            D_800C97F4;        /**< World camera angle. Stored as a word; the
                                               angular-delta helpers in we_object9 read only its
                                               low half — hence the (u16) cast at those sites. */

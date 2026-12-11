@@ -22,7 +22,7 @@ static void func_800AB8C0(u32 arg0, u32 arg1);
  * used; otherwise @c D_800D8810. The function then iterates 1-2 times
  * (mode == 0 → one iteration of kind 1; mode != 0 → kind 0 then kind 1):
  *
- *  -# Build an SVECTOR rotation with @c vz = D_800C977A+0x400 (kind 0)
+ *  -# Build an SVECTOR rotation with @c vz = D_800C9770[1].vy+0x400 (kind 0)
  *     or @c D_800D2390.tail.vy-0x600 (kind 1), call @c RotMatrix, push to GTE.
  *  -# Project 4 corner offsets through the matrix via @c gte_mvmva and
  *     add @p screenX / @p screenY to get screen-space XYs.
@@ -61,7 +61,7 @@ void func_800AB540(s32 screenX, s32 screenY, s32 mode) {
         rot.vx = 0;
         rot.vy = 0;
         if (i == 0) {
-            rot.vz = D_800C977A;
+            rot.vz = D_800C9770[1].vy;
         } else {
             rot.vz = D_800D2390.tail.vy;
         }

@@ -64,6 +64,12 @@ typedef struct {
     /* 0x0B */ u8 unkB;
 } ST_D_800D2120; /* 0xC bytes */
 
+typedef struct {
+    /* 0x00 */ s32 x;
+    /* 0x04 */ s32 y;
+    /* 0x08 */ s16 z;
+} ST_D_800CA034; /* 0xA bytes */
+
 extern u8        D_800C4DCC[];
 extern u8        D_800C4FD3;
 extern u8        D_800C4FD4;
@@ -100,7 +106,7 @@ extern s32       D_800C9714;
 extern ST_D_800C9758 D_800C9758[];        /* 15-byte light-matrix work buffer */
 extern u32      *D_800C97A0;
 extern ST_D_800D2120 *D_800D2120;
-extern void *D_800CA034;
+extern ST_D_800CA034 *D_800CA034;
 extern void *D_800D228C;
 extern void *D_800C9E84;
 extern void *D_800C96FC;
@@ -121,7 +127,6 @@ extern u32       D_800D2278[];
 extern VECTOR    D_800980DC;   /* constant view offset {0, 0, -0x1800, 0} */
 extern VECTOR    D_800C9748;   /* mirrored copy of the transformed position */
 extern WorldBlockPolygon *D_800C4D6C;
-extern SVECTOR   D_800C9778[];     /* base angles passed to the fan-placement probe */
 extern RECT      D_800C8698;
 extern u8        D_800980CC[]; /* "x:\USPC\WORLD" — dev-filesystem prefix (13 chars + NUL) */
 extern POLY_FT4  D_800C8648[2]; /* double-buffered worldmap quad primitive */
