@@ -44,6 +44,7 @@ extern void func_800ACDC4(WorldBlock *block, BattleSceneCtx *ctx, WorldPrimBank 
 
 extern ScriptOp *func_800AF004(s32 *base, s32 flag);
 
-extern s32 func_800B21EC(WorldSpriteRec *rec, s32 mode, s32 c, s32 d);
+extern s32 func_800B21EC(WorldSpriteRec *rec, u32 mode, s32 c, s32 d);
+extern s32 func_800B2F5C(SVECTOR *, TrackEntry *, SVECTOR *);
 
 #endif /* WORLD_WE_OBJECT6_H */

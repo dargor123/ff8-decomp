@@ -9,6 +9,7 @@
 #include "world/we_object4.h"
 #include "world/we_object5.h"
 #include "world/we_object6.h"
+#include "world/we_object7.h"
 #include "world/we_object9.h"
 #include "world/we_object10.h"
 #include "world/we_object11.h"
@@ -70,11 +71,13 @@ extern u8 D_800DD668;
 extern s32 D_800DD6A0;
 extern TrackEntry D_800DD6F0[];
 
+static s32 func_800AF28C(ScriptOp *p);
 static void func_800B0EAC(s8, MATRIX *, SVECTOR *, SVECTOR *, WorldPrimBank *);
 static POLY_FT3 *func_800B1174(WorldObjModel *model, SVECTOR *verts, POLY_FT3 *poly, POLY_FT3 *polyEnd);
 static POLY_FT4 *func_800B13B8(WorldObjModel *model, SVECTOR *verts, POLY_FT4 *poly, POLY_FT4 *polyEnd);
 static void func_800B1FD0(WorldObjList *objList, s32 idx);
 static void func_800B20E4(WorldObjList *objList, s32 actorIdx, s8 arg2, s32 arg3);
+static s32 func_800B28C8(s32, SVECTOR *, s16, s16, SlotEntry *, s32, s32, s32);
 
 /**
  * Store 3 screen coordinates to continuous addresses.
@@ -168,8 +171,6 @@ static void func_800B20E4(WorldObjList *objList, s32 actorIdx, s8 arg2, s32 arg3
         asm("" : "+mr"(b6)); \
         asm("" : "+mr"(b7)); \
     } while (0)
-
-static s32 func_800AF28C(ScriptOp *p);
 
 void func_800ACC68(MATRIX *outMat, SVECTOR *angles, SVECTOR *rotBuf, SVECTOR *offset) {
     MATRIX m;
@@ -2394,7 +2395,154 @@ static void func_800B20E4(WorldObjList *objList, s32 actorIdx, s8 arg2, s32 arg3
     }
 }
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object6", func_800B21EC);
+s32 func_800B21EC(WorldSpriteRec *rec, u32 mode, s32 arg2, s32 arg3) {
+    SVECTOR vecs[9];
+    SVECTOR vec1;
+    SVECTOR vec2;
+    VECTOR vec3;
+    SVECTOR vec4;
+    ActorRecord *ar;
+    TrackEntry *te;
+    SlotEntry *se;
+    SVECTOR *sprCell;
+    s32 i;
+    s32 j;
+    s32 k;
+    s32 ret;
+    s32 idx;
+    s32 val1;
+    s32 val2;
+    s32 val3;
+    s32 val4;
+    s16 val5;
+
+    ret = -1;
+    if (D_800C4D20 == 0) {
+        return ret;
+    }
+    val1 = func_800A5DC8(D_800C9868.vx, D_800C9868.vy);
+    for (k = 0; k < 5; k++) {
+        func_800AC9F4(&vec2, val1, rec->sprite[k].cellId);
+        sprCell = &rec->sprite[k].cell;
+        (&vecs[k + 4])->vx = sprCell->vx + vec2.vx;
+        (&vecs[k + 4])->vy = sprCell->vy + vec2.vy;
+        (&vecs[k + 4])->vz = sprCell->vz + vec2.vz;
+    }
+    func_800B5974(func_800B0010(mode), &vec4.vx, &vec4.vy, arg2);
+    val2 = 1;
+    if (arg3 != 0) {
+        val2 = 4;
+    }
+    for (i = 0; i < D_800C5B50; i++) {
+        se = &D_800DBFB8[i];
+        val3 = 0;
+        if (mode < 10 || mode == 128 || mode == 49) {
+            if (D_800C5C18 == i || D_800C5C1C == i
+                || D_800C5C20 == i) {
+                continue;
+            }
+        } else if (mode == 50) {
+            if (D_800C5C18 == i || D_800C5C24 == i
+                || D_800C5C1C == i || D_800C5C20 == i) {
+                continue;
+            }
+        } else if ((mode - 32) < 9 || mode == 132) {
+            if (D_800C5C18 == i || D_800C5C28 == i
+                || D_800C5C1C == i || D_800C5C20 == i) {
+                continue;
+            }
+        } else if (mode == 48) {
+            if (D_800C5C18 == i || D_800C5C1C == i
+                || D_800C5C20 == i || D_800C5C2C == i
+                || D_800C5C30 == i) {
+                continue;
+            }
+        }
+        if (se->marker != 94) {
+            if (
+                ((D_800C4D38 - 32) >= 9 && D_800C4D38 != 132)
+                || D_800C5C28 != i
+            ) {
+                if ((D_800C4D38 != 50 || D_800C5C24 != i)
+                        && (D_800C4D38 != 48
+                                || (D_800C5C2C != i && D_800C5C30 != i))) {
+                    if (arg3 == 0) {
+                        if (D_800C4D38 == 48
+                                && (D_800C5C28 == i || D_800C5C24 == i)) {
+                            continue;
+                        }
+                        if (((D_800C4D38 - 32) < 9 || D_800C4D38 == 132)
+                                && (mode == 48 || mode == 50)) {
+                            val3 = 1;
+                        }
+                        if (D_800C4D38 == 49
+                                && (se->marker == 93 || se->marker == 96)) {
+                            val3 = 1;
+                        }
+                    }
+                    if (se->unk13 == 1) {
+                        if (func_800B28C8(val2, &vecs[4], vec4.vx, vec4.vy, se, arg2, arg3, val3)) {
+                            ret = i;
+                            goto end;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if (mode - 16 < 7) {
+        return ret;
+    }
+    if (D_800C4D38 == 48) {
+        return ret;
+    }
+    if (arg3 == 0) {
+        val2 = 1;
+    }
+    ar = D_800DD6A8;
+    for (j = 0; ((WorldObjList *)&D_800D23D8)->unk2[j] != 0xFF && j < 2; j++, ar++) {
+        te = ar->entries;
+        for (i = 0; i < ar->count; i++, te++) {
+            if (te->targetIdx == 0 || te->unk30 == 0) {
+                continue;
+            }
+            idx = i != 0 && i != 4;
+            val4 = D_800C5984[((WorldObjList *)&D_800D23D8)->unk2[j]][idx];
+            if (!func_800B5ADC(val4, &vecs[0], &vec4.vz, 0)) {
+                continue;
+            }
+            val5 = te[te->targetIdx].screen.vy;
+            if (val5 > te->screen.vy) {
+                val5 = te->screen.vy;
+            }
+            if (rec->sprite[0].pos.vy < val5 - vec4.vz - arg2) {
+                continue;
+            }
+            vec1.vx = vecs[4].vx - te->screen.vx;
+            vec1.vy = vecs[4].vy - te->screen.vy;
+            vec1.vz = vecs[4].vz - te->screen.vz;
+            gte_ldsv(&vec1);
+            gte_SQR(0);
+            gte_stlvnl(&vec3);
+            if (vec3.vx + vec3.vz > 0x3FFFFF) {
+                continue;
+            }
+            if (arg3 != 0 && val2 == 4) {
+                if (func_800B33D8(&vecs[4], vec4.vx, te, &vecs[0])) {
+                    ret = D_800C5B50;
+                    goto end;
+                }
+            } else if (func_800B2F5C(&vecs[4], te, &vecs[0])) {
+                do {
+                    ret = D_800C5B50;
+                    goto end;
+                } while (0);
+            }
+        }
+    }
+    end:
+    return ret;
+}
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object6", func_800B28C8);
 
