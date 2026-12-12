@@ -78,6 +78,7 @@ static POLY_FT4 *func_800B13B8(WorldObjModel *model, SVECTOR *verts, POLY_FT4 *p
 static void func_800B1FD0(WorldObjList *objList, s32 idx);
 static void func_800B20E4(WorldObjList *objList, s32 actorIdx, s8 arg2, s32 arg3);
 static s32 func_800B28C8(s32, SVECTOR *, s16, s16, SlotEntry *, s32, s32, s32);
+static s32 func_800B2D94(SVECTOR *, SlotEntry *, SVECTOR *);
 
 /**
  * Store 3 screen coordinates to continuous addresses.
@@ -2544,7 +2545,76 @@ s32 func_800B21EC(WorldSpriteRec *rec, u32 mode, s32 arg2, s32 arg3) {
     return ret;
 }
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object6", func_800B28C8);
+s32 func_800B28C8(s32 arg0, SVECTOR *arg1, s16 arg2, s16 arg3, SlotEntry *arg4, s32 arg5, s32 arg6, s32 arg7) {
+    SVECTOR vec1;
+    u8 pad[0x18];
+    SVECTOR vec2;
+    VECTOR vec3;
+    s16 out1;
+    s16 out2;
+    s32 val1;
+    s32 val2;
+    s32 val3;
+
+    if (arg6 != 0) {
+        if (!func_800B5974(arg4->marker, &out1, &out2, 0)) {
+            return 0;
+        }
+        val1 = 4;
+    } else {
+        do {
+            val1 = func_800B5ADC(arg4->marker, &vec1, &out2, arg5);
+        } while (0);
+        if (val1 == 0) {
+            return 0;
+        }
+        if (val1 == 4) {
+            func_800B5974(arg4->marker, &out1, &out2, 0);
+        }
+    }
+
+    if (
+        (arg6 == 0 && arg7 == 0)
+        && (
+            arg1->vy - arg3 > arg4->unk1C.vy + arg5
+            || arg1->vy < arg4->unk1C.vy - out2 - arg5
+        )
+    ) {
+        return 0;
+    }
+
+    vec2.vx = arg1->vx - arg4->unk1C.vx;
+    vec2.vy = arg1->vy - arg4->unk1C.vy;
+    vec2.vz = arg1->vz - arg4->unk1C.vz;
+    gte_ldsv(&vec2);
+    gte_SQR(0);
+    gte_stlvnl(&vec3);
+
+    val2 = vec3.vx + vec3.vz;
+    if (val2 > 0x3FFFFF) {
+        return 0;
+    } else if (val1 == 4) {
+        if (arg0 == 4) {
+            vec2.vz = arg2 + out1 + arg5;
+            gte_ldsv(&vec2);
+            gte_SQR(0);
+            gte_stlvnl(&vec3);
+            val3 = val2 < vec3.vz;
+        } else {
+            val3 = func_800B368C(arg1, arg4, out1 + arg5);
+        }
+        if (val3 != 0) {
+            return 1;
+        }
+    } else if (arg0 == 4) {
+        if (func_800B310C(arg1, arg2 + arg5, arg4, &vec1)) {
+            return 1;
+        }
+    } else if (func_800B2D94(arg1, arg4, &vec1)) {
+        return 1;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object6", func_800B2B6C);
 
