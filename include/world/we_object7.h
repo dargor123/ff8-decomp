@@ -20,7 +20,7 @@ extern void func_800B7240(s8 v);
 extern void func_800B881C(void);
 extern void func_800B893C(void);
 
-extern void func_800B3FD4(Slot *slot, s32 mode);
+extern void func_800B3FD4(Slot *slot, u8 mode);
 extern s32 func_800B5974(s32, s16*, s16*, s32);
 extern s32 func_800B5ADC(s32 ctx, SVECTOR *out, s16 *c, s32 d);
 

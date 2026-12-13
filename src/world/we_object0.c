@@ -45,15 +45,6 @@
 #define WORLD_STALL_CODE   0x90F
 #define WORLD_STALL_FRAMES 2
 
-/** Map display mode held in @c D_800C4D28. Mutually exclusive modes,
- *  not flags: the loop dispatches on the exact value. */
-typedef enum {
-    MAP_DISPLAY_OFF         = 0, // No map at all
-    MAP_DISPLAY_GLOBE       = 1, // Globe in the bottom right corner
-    MAP_DISPLAY_TRANSPARENT = 2, // Transparent square map in bottom right corner
-    MAP_DISPLAY_FULL        = 3  // Full screen map with hand pointer and locations etc.
-} MapDisplayMode;
-
 /* Columns the linear tile index from func_800A5DC8 decomposes into. */
 #define MAP_DISPLAY_COLS 128
 

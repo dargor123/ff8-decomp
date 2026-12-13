@@ -569,7 +569,8 @@ typedef struct {
  */
 typedef struct {
     /* 0x00 */ Track tracks[6];
-    /* 0x48 */ u8 pad48[0x1A];
+    /* 0x48 */ u8 pad48[0x18];
+    /* 0x60 */ s16 unk60;
     /* 0x62 */ s8 unk62;
     /* 0x63 */ s8 unk63;
     /* 0x64 */ u8 pad64[4];

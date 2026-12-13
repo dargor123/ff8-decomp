@@ -107,7 +107,7 @@ extern ST_D_800C9758 D_800C9758[];        /* 15-byte light-matrix work buffer */
 extern u32      *D_800C97A0;
 extern ST_D_800D2120 *D_800D2120;
 extern ST_D_800CA034 *D_800CA034;
-extern void *D_800D228C;
+extern u8 *D_800D228C;
 extern void *D_800C9E84;
 extern void *D_800C96FC;
 extern s32       D_800D212C;
