@@ -120,7 +120,48 @@ s32 func_800B33D8(SVECTOR *vec, s16 arg1, TrackEntry *te, SVECTOR *vecs) {
     return func_800B3ED0(&vecsBuf, &vecBuf4) != 0;
 }
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B368C);
+s32 func_800B368C(SVECTOR* vecs, SlotEntry* slot, s16 arg2) {
+    SVECTOR vecBuf1;
+    VECTOR vecBuf2;
+    SVECTOR vecBuf3;
+    SVECTOR vecBuf4;
+    MATRIX matBuf;
+    s32 i;
+    s32 x;
+    s32 z;
+    s32 mult;
+
+    mult = arg2 * arg2;
+    for (i = 0; i < 5; i++) {
+        vecBuf1.vx = vecs[i].vx - slot->unk1C.vx;
+        vecBuf1.vy = vecs[i].vy - slot->unk1C.vy;
+        vecBuf1.vz = vecs[i].vz - slot->unk1C.vz;
+        vecBuf1.vy = 0;
+        gte_ldsv(&vecBuf1);
+        gte_SQR(0);
+        gte_stlvnl(&vecBuf2);
+        if (mult >= vecBuf2.vx + vecBuf2.vz) {
+            return 1;
+        }
+    }
+    vecBuf4.vx = vecs[0].vx - slot->unk1C.vx;
+    vecBuf4.vy = vecs[0].vy - slot->unk1C.vy;
+    vecBuf4.vz = vecs[0].vz - slot->unk1C.vz;
+    vecBuf4.vy = 0;
+    func_800BE578(&vecBuf4, &vecBuf3);
+    RotMatrix(&vecBuf3, &matBuf);
+    gte_SetRotMatrix(&matBuf);
+    x = slot->unk1C.vx;
+    z = slot->unk1C.vz;
+    gte_ldtr(x, 0, z);
+    vecBuf4.vx = 0;
+    vecBuf4.vy = 0;
+    vecBuf4.vz = arg2;
+    gte_ldv0(&vecBuf4);
+    gte_mvmva(1, 0, 0, 0, 0);
+    gte_stsv(&vecBuf4);
+    return func_800B3ED0(&vecs[1], &vecBuf4) != 0;
+}
 
 /**
  * @brief Update screen-space projection and chained-target pitch/yaw for
