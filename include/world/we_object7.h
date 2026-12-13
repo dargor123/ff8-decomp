@@ -10,6 +10,7 @@ extern u8 *D_800C96C8;
 extern s32 func_800B310C(SVECTOR *, s16, SlotEntry *, SVECTOR *);
 extern s32 func_800B33D8(SVECTOR *, s16, TrackEntry *, SVECTOR *);
 extern s32 func_800B368C(SVECTOR *, SlotEntry *, s16);
+extern s32 func_800B3ED0(SVECTOR *vecs1, SVECTOR *vecs2);
 extern void func_800B438C(Slot *slot, s32 mode);
 extern s32 func_800B454C(s32, s32);
 extern s32  func_800B4AA0(void);

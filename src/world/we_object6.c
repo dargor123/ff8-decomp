@@ -78,7 +78,7 @@ static POLY_FT4 *func_800B13B8(WorldObjModel *model, SVECTOR *verts, POLY_FT4 *p
 static void func_800B1FD0(WorldObjList *objList, s32 idx);
 static void func_800B20E4(WorldObjList *objList, s32 actorIdx, s8 arg2, s32 arg3);
 static s32 func_800B28C8(s32, SVECTOR *, s16, s16, SlotEntry *, s32, s32, s32);
-static s32 func_800B2D94(SVECTOR *, SlotEntry *, SVECTOR *);
+static s32 func_800B2D94(SVECTOR *vecs1, SlotEntry *slot, SVECTOR *vecs2);
 
 /**
  * Store 3 screen coordinates to continuous addresses.
@@ -2666,6 +2666,46 @@ s32 func_800B2B6C(SlotEntry *slot, SlotEntry *target, s32 mode) {
     return -1;
 }
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object6", func_800B2D94);
+static s32 func_800B2D94(SVECTOR *vecs1, SlotEntry *slot, SVECTOR *vecs2) {
+    MATRIX m;
+    SVECTOR vecsBuf[5];
+    SVECTOR rot;
+    SVECTOR tmp;
+    s32 i;
+    s32 x;
+    s32 z;
+
+    memset(&tmp, 0, sizeof(SVECTOR));
+    tmp.vy = slot->vec.vy;
+    rot = tmp;
+    rot.vy += func_800BC5E0(slot->marker);
+    RotMatrix(&rot, &m);
+    gte_SetRotMatrix(&m);
+    x = slot->unk1C.vx;
+    z = slot->unk1C.vz;
+    gte_ldtr(x, 0, z);
+    vecsBuf[0].vx = 0;
+    vecsBuf[0].vy = 0;
+    vecsBuf[0].vz = 0;
+    gte_ldv0(&vecsBuf[0]);
+    gte_mvmva(1, 0, 0, 0, 0);
+    gte_stsv(&vecsBuf[0]);
+    for (i = 0; i < 4; i++) {
+        gte_ldv0(&vecs2[i]);
+        gte_mvmva(1, 0, 0, 0, 0);
+        gte_stsv(&vecsBuf[i + 1]);
+    }
+    for (i = 0; i < 5; i++) {
+        if (func_800B3ED0(&vecsBuf[1], &vecs1[i]) != 0) {
+            return 1;
+        }
+    }
+    for (i = 0; i < 5; i++) {
+        if (func_800B3ED0(&vecs1[1], &vecsBuf[i]) != 0) {
+            return 1;
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object6", func_800B2F5C);
