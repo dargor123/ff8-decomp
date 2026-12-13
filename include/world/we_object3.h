@@ -222,4 +222,6 @@ typedef struct {
     WorldSprite sprite[WORLD_FAN_SPRITES];
 } WorldSpriteRec;        /* 0xDC */
 
+extern void func_800A4420(WorldSpriteRec *rec, SVECTOR *ref, SVECTOR *ang, s32 size);
+
 #endif /* WORLD_WE_OBJECT3_H */

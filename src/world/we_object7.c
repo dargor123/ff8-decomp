@@ -2,8 +2,11 @@
 #include "game.h"
 #include "psxsdk/libgte.h"
 #include "world.h"
+#include "world/we_object5.h"
 #include "world/we_object6.h"
 #include "world/we_object7.h"
+#include "world/we_object9.h"
+#include "world/we_object10.h"
 #include "world/we_object3.h"
 #include "world/we_object1.h"
 
@@ -218,7 +221,106 @@ void func_800B3868(ActorRecord *obj) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B3AB8);
+s32 func_800B3AB8(ActorRecord *ar, s32 arg1) {
+    SVECTOR vecs1[4];
+    WorldSpriteRec rec;
+    SVECTOR vecs2[5];
+    SVECTOR vec1;
+    SVECTOR vec2;
+    VECTOR vec3;
+    SVECTOR vec4;
+    SVECTOR vec5;
+    SVECTOR vec6;
+    SVECTOR vec7;
+    VECTOR vec8;
+    SVECTOR vec9;
+    TrackEntry *te;
+    SVECTOR *sprCell;
+    WorldSpriteRec *recPtr1;
+    WorldSpriteRec *recPtr2;
+    SVECTOR *vecPtr1;
+    SVECTOR *vecPtr2;
+    SVECTOR *vecPtr3;
+    SVECTOR *vecPtr4;
+    s32 result;
+    s32 tileId;
+    s16 size;
+    s32 idx;
+    s32 i;
+    s32 val1;
+    s16 val2;
+
+    result = 0;
+    memset(&vec1, 0, sizeof(SVECTOR));
+    memset(&vec2, 0, sizeof(SVECTOR));
+    recPtr1 = &rec;
+    if (D_800D23D8[0] - 1 < 2U 
+        || D_800D23D8[0] == 0xD 
+        || D_800C4D20 == 0 || 
+        D_800C4D38 - 0x10 < 7) {
+        return 0;
+    }
+    vec3.vx = D_800C9868.vx;
+    vec3.vy = D_800C9868.vz;
+    vec3.vz = -D_800C9868.vy;
+    vecPtr1 = &vec4;
+    vecPtr3 = &vec5;
+    memset(vecPtr1, 0, sizeof(SVECTOR));
+    memset(vecPtr3, 0, sizeof(SVECTOR));
+    recPtr2 = recPtr1;
+    vecPtr2 = vecPtr1;
+    vecPtr4 = vecPtr3;
+    if (D_800C4D38 != 50) {
+        size = 64;
+        if (D_800C4D38 != 48 && D_800C4D38 - 32 >= 9 && D_800C4D38 != 132) {
+            size = 32;
+        }
+    } else {
+        size = 256;
+    }
+    func_800A4420(recPtr2, vecPtr2, vecPtr4, size);
+    func_800B5974(func_800B0010(D_800C4D38), NULL, &vec9.vx, arg1);
+    tileId = func_800A5DC8(D_800C9868.vx, D_800C9868.vy);
+    for (i = 0; i < 5; i++) {
+        func_800AC9F4(&vec7, tileId, recPtr1->sprite[i].cellId);
+        sprCell = &recPtr1->sprite[i].cell;
+        (&vecs2[i])->vx = sprCell->vx + vec7.vx;
+        (&vecs2[i])->vy = sprCell->vy + vec7.vy;
+        (&vecs2[i])->vz = sprCell->vz + vec7.vz;
+    }
+    te = ar->entries;
+    for (i = 0; i < ar->count; i++, te++) {
+        if (te->targetIdx == 0 || te->unk30 == 0) {
+            continue;
+        }
+        idx = i != 0 && i != 4;
+        val1 = D_800C5984[((WorldObjList *)&D_800D23D8)->unk2[ar - D_800DD6A8]][idx];
+        if (!func_800B5ADC(val1, vecs1, &vec9.vy, arg1)) {
+            continue;
+        }
+        val2 = te[te->targetIdx].screen.vy;
+        if (te[te->targetIdx].screen.vy > te->screen.vy) {
+            val2 = te->screen.vy;
+        }
+        if (recPtr1->sprite[0].pos.vy < val2 - vec9.vy - arg1) {
+            continue;
+        }
+        vec6.vx = vecs2[0].vx - te->screen.vx;
+        vec6.vy = vecs2[0].vy - te->screen.vy;
+        vec6.vz = vecs2[0].vz - te->screen.vz;
+        gte_ldsv(&vec6);
+        gte_SQR(0);
+        gte_stlvnl(&vec8);
+        if (vec8.vx + vec8.vz > 0x3FFFFF) {
+            continue;
+        }
+        if (func_800B2F5C(vecs2, te, vecs1)) {
+            result = D_800C5B50;
+            break;
+        }
+    }
+    return result;
+}
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B3ED0);
 

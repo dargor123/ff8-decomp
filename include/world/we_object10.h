@@ -31,6 +31,7 @@ extern u8            *D_800C9E34;
 
 extern void func_800BAC84(u8 *p);
 extern s32  func_800BA870(u8 *p);
+extern void func_800BE578(SVECTOR *dir, SVECTOR *out);
 extern s32 func_800BEF6C(void);
 extern void func_8009C5FC(s32 *data);
 extern s32 func_800BD82C(WorldObjList *worldObjList, SlotEntry *slot, s32 marker, s32 flag, SVECTOR *rot, VECTOR *trans);

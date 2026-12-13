@@ -22,7 +22,7 @@ extern void func_800B893C(void);
 
 extern void func_800B3FD4(Slot *slot, s32 mode);
 extern s32 func_800B5974(s32, s16*, s16*, s32);
-extern s32 func_800B5ADC(s32 ctx, SVECTOR *out, s32 c, s32 d);
+extern s32 func_800B5ADC(s32 ctx, SVECTOR *out, s16 *c, s32 d);
 
 
 #endif /* WORLD_WE_OBJECT7_H */
