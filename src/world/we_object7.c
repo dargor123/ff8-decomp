@@ -66,7 +66,59 @@ s32 func_800B310C(SVECTOR *vec, s16 arg1, SlotEntry *slot, SVECTOR *vecs) {
     return func_800B3ED0(&vecsBuf[0], &vecBuf4) != 0;
 }
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B33D8);
+s32 func_800B33D8(SVECTOR *vec, s16 arg1, TrackEntry *te, SVECTOR *vecs) {
+    SVECTOR vecBuf1;
+    VECTOR vecBuf2;
+    MATRIX matBuf;
+    SVECTOR vecsBuf[4];
+    SVECTOR vecBuf3;
+    SVECTOR vecBuf4;
+    s32 i;
+    s32 x;
+    s32 z;
+    s32 mult;
+
+    mult = arg1 * arg1;
+    memset(&vecBuf4, 0, sizeof(SVECTOR));
+    vecBuf4.vy = te->unk18.vy;
+    vecBuf3 = vecBuf4;
+    RotMatrix(&vecBuf3, &matBuf);
+    gte_SetRotMatrix(&matBuf);
+    x = te->screen.vx;
+    z = te->screen.vz;
+    gte_ldtr(x, 0, z);
+    for (i = 0; i < 4; i++) {
+        gte_ldv0(&vecs[i]);
+        gte_mvmva(1, 0, 0, 0, 0);
+        gte_stsv(&vecsBuf[i]);
+        vecBuf1.vx = (&vecsBuf[i])->vx - vec->vx;
+        vecBuf1.vy = (&vecsBuf[i])->vy - vec->vy;
+        vecBuf1.vz = (&vecsBuf[i])->vz - vec->vz;
+        vecBuf1.vy = 0;
+        gte_ldsv(&vecBuf1);
+        gte_SQR(0);
+        gte_stlvnl(&vecBuf2);
+        if (mult >= vecBuf2.vx + vecBuf2.vz) {
+            return 1;
+        }
+    }
+    vecBuf4.vx = te->screen.vx - vec->vx;
+    vecBuf4.vy = te->screen.vy - vec->vy;
+    vecBuf4.vz = te->screen.vz - vec->vz;
+    func_800BE578(&vecBuf4, &vecBuf3);
+    RotMatrix(&vecBuf3, &matBuf);
+    gte_SetRotMatrix(&matBuf);
+    x = vec->vx;
+    z = vec->vz;
+    gte_ldtr(x, 0, z);
+    vecBuf4.vx = 0;
+    vecBuf4.vy = 0;
+    vecBuf4.vz = arg1;
+    gte_ldv0(&vecBuf4);
+    gte_mvmva(1, 0, 0, 0, 0);
+    gte_stsv(&vecBuf4);
+    return func_800B3ED0(&vecsBuf, &vecBuf4) != 0;
+}
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B368C);
 
