@@ -322,7 +322,29 @@ s32 func_800B3AB8(ActorRecord *ar, s32 arg1) {
     return result;
 }
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B3ED0);
+s32 func_800B3ED0(SVECTOR *vecs1, SVECTOR *vecs2) {
+    VECTOR vec1;
+    VECTOR vec2;
+    VECTOR vec3;
+    s32 i;
+
+    vec2.vy = 0;
+    vec1.vy = 0;
+    for (i = 0; i < 4; i++) {
+        vec1.vx = vecs1[(i + 1) % 4].vx - vecs1[i].vx;
+        vec1.vz = vecs1[(i + 1) % 4].vz - vecs1[i].vz;
+        vec2.vx = vecs2->vx - vecs1[i].vx;
+        vec2.vz = vecs2->vz - vecs1[i].vz;
+        gte_ldopv1(&vec2);
+        gte_ldopv2(&vec1);
+        gte_op0();
+        gte_stlvnl(&vec3);
+        if (vec3.vy > 0) {
+            return 0;
+        }
+    }
+    return 1;
+}
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B3FD4);
 
