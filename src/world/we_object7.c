@@ -11,9 +11,7 @@
 #include "world/we_object3.h"
 #include "world/we_object1.h"
 
-/* ActorRecord now lives in world.h (shared across world TUs). */
-
-
+extern s32 D_800DCAD8;
 
 s32 func_800B310C(SVECTOR *vec, s16 arg1, SlotEntry *slot, SVECTOR *vecs) {
     SVECTOR vecBuf1;
@@ -501,7 +499,205 @@ void func_800B438C(Slot *slot, s32 mode) {
     D_800C4D28 = slot->unk6C[2];
 }
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B454C);
+s32 func_800B454C(s32 arg0, s32 arg1) {
+    u32 val1;
+    s32 val2;
+    s32 val3;
+    s32 val4;
+    s32 val5;
+    s32 ret;
+    s32 cond;
+
+    val1 = func_800B00D8(arg0);
+    val2 = 0;
+    if (D_800CA038.vx != 0 || D_800CA038.vy != 0 || D_800CA038.vz != 0) {
+        val2 = 1;
+    }
+    cond = D_800C4D38 == 49;
+    val3 = D_800DDB00[arg1]->field52;
+    val4 = D_800DDB00[arg1]->unk0C;
+    ret = 0;
+    if (val1 < 10 || val1 == 128) {
+        if (!cond) {
+            if (val2 != 0) {
+                ret = 1;
+            } else if (D_800C4D54 != 1) {
+                if (D_800C5C04 >= 0) {
+                    ret = D_800C5C04;
+                } else if (D_800C4D54 == 0 && !(func_8009CC3C() & 0xFE)) {
+                    ret = 128;
+                } else {
+                    ret = D_800C4D54;
+                }
+            }
+            if (ret == 128) {
+                if (D_800C4D54 == 0) {
+                    if (val1 < 2) {
+                        ret = 2;
+                    } else if (val1 == 2) {
+                        ret = 3;
+                    } else if (val1 == 6) {
+                        ret = 4;
+                        if (func_8009CC3C() >= 0xC9) {
+                            ret = 2;
+                        }
+                    }
+                }
+            }
+            if (D_800C4D54 != 0 || ret != 0) {
+                val3 += 16;
+                if (ret != D_800C4D54) {
+                    val3 = 0;
+                }
+            }
+            if (val3 >= val4) {
+                if (ret != 1) {
+                    if (val1 < 2) {
+                        if (D_800C4D54 == 3) {
+                            ret = 0;
+                            val3 = 0;
+                        } else if (!(func_8009CC3C() & 0xFC)) {
+                                ret = 3;
+                                val3 = 0;
+                        } else {
+                            val3 = val4 - 1;
+                        }
+                    } else if (val1 == 2) {
+                        if (ret != val1 || func_8009CC3C() < 65) {
+                            if (ret != 3) {
+                                val5 = ret == 2 ? 4 : 0;
+                            } else {
+                                val5 = 2;
+                            }
+                            ret = val5;
+                        }
+                        val3 = 0;
+                    } else if (val1 == 6) {
+                        if (ret - 3 < 2U) {
+                            ret = 0;
+                            val3 = 0;
+                        } else {
+                            do {
+                                if (func_8009CC3C() & 0xFC) {
+                                    val3 = val4 - 1;
+                                } else {
+                                    ret = 3;
+                                    val3 = 0;
+                                }
+                            } while (0);
+                        }
+                    }
+                } else {
+                    val3 %= val4;
+                }
+            }
+        } else {
+            ret = D_800C5C04;
+            if (ret < 0) {
+                ret = 6;
+                if (val2 == 0) {
+                    ret = 5;
+                    if (D_800C4D54 == 5 && !(func_8009CC3C() & 0xFC)) {
+                        ret = 7;
+                    } else {
+                        ret = D_800C4D54;
+                    }
+                    if (ret == 6) {
+                        ret = 5;
+                    }
+                }
+            }
+            if (((WorldObjList *)&D_800D23D8)->header[0] == 7) {
+                val3 = D_800C4D58;
+            } else {
+                val3 += 16;
+                if (ret != D_800C4D54) {
+                    val3 = 0;
+                } else if (val3 >= val4) {
+                    if (ret == 7) {
+                        ret = 5;
+                        val3 = 0;
+                    } else if (ret == 4) {
+                        ret = 0;
+                        val3 = 0;
+                    } else {
+                        val3 %= val4;
+                    }
+                }
+            }
+        }
+        D_800C4D58 = val3;
+    } else if (arg0 == 2) {
+        if (((WorldObjList *)&D_800D23D8)->header[0] == 7) {
+            if (D_800C4D54 == 4) {
+                if (D_800C4D58 < val4) {
+                    ret = 3;
+                    val3 = D_800C4D58;
+                } else {
+                    ret = 1;
+                    val3 += 16;
+                    val3 %= val4;
+                }
+            }
+            if (D_800C5C38 != ret) {
+                val3 = 0;
+            }
+        } else if (D_800C5BFC != 0) {
+            val3 += 16;
+            val3 %= val4;
+            ret = 1;
+            if (D_800C5C38 != ret) {
+                val3 = 0;
+            }
+        } else {
+            if (D_800C4D54 == 4) {
+                ret = 3;
+            } else if (D_800C4D54 == 5) {
+                ret = 0;
+            } else if (D_800C4D54 == 6) {
+                ret = 1;
+            } else if (D_800C4D54 == 7) {
+                ret = 2;
+            }
+            val3 = D_800C4D58;
+        }
+    } else if (arg0 == 3) {
+        ret = 1;
+        if (D_800DCAD8 == 0) {
+            if (D_800C5C3C == 0 && !(func_8009CC3C() & 0xFE)) {
+                ret = 2;
+            } else {
+                ret = D_800C5C3C;
+            }
+            if (ret == 1) {
+                ret = 0;
+            }
+        }
+        val3 += 48;
+        if (ret != D_800C5C3C) {
+            val3 = 0;
+        } else if (val3 >= val4) {
+            if (ret == 2) {
+                ret = 0;
+                val3 = 0;
+            } else {
+                val3 %= val4;
+            }
+        }
+    } else if (arg0 == 1) {
+        if (((WorldObjList *)&D_800D23D8)->header[0] - 5 < 2U) {
+            val3 = D_800C4D58;
+        } else {
+            val3 = 0;
+            if (D_800C4D38 != 0x32) {
+                val3 = val4 - 1;
+            }
+        }
+    }
+    D_800DDB00[arg1]->field52 = val3;
+    func_800C2B04(arg1, 13, ret, 0);
+    return ret;
+}
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B4AA0);
 

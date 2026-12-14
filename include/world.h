@@ -150,7 +150,9 @@ typedef struct {
  * Only the @c field52 u16 is known so far.
  */
 typedef struct {
-    /* 0x00 */ u8 pad00[0x52];
+    /* 0x00 */ u8 pad00[0xC];
+    /* 0x0C */ u16 unk0C;
+    /* 0x0F */ u8 pad0F[0x44];
     /* 0x52 */ u16 field52;
     /* 0x54 */ u8 pad54[0xC];
     /* 0x60 */ s8 unk60;
