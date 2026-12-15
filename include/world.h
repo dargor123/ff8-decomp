@@ -382,19 +382,6 @@ extern RECT D_800C8640;            /**< Scratch RECT used by the LoadImage blits
 /* MoveImage-style VRAM copy: source rect @p r to destination (@p dstX, @p dstY). */
 
 /**
- * @brief Two-halfword script opcode entry (4 bytes).
- *
- * The world-engine script consists of a u32 array of segment offsets
- * (terminated by a zero offset), followed by ScriptOp entries pointed-to
- * by those offsets. Markers in the 0xFFxx range gate sub-states; non-FF
- * codes are dispatched to handlers.
- */
-typedef struct {
-    u16 op;
-    u16 param;
-} ScriptOp;
-
-/**
  * @brief Large struct (~0x6A bytes) holding per-entity flags and state.
  *
  * Only the fields touched so far are known; remaining bytes are padding.

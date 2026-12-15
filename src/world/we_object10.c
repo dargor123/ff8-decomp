@@ -3,6 +3,7 @@
 #include "psxsdk/libc.h"
 #include "gamestate.h"
 #include "world.h"
+#include "world/script_op.h"
 #include "world/we_object5.h"
 #include "world/we_object6.h"
 #include "world/we_object10.h"
@@ -762,12 +763,12 @@ s32 func_800BE958(void) {
         if (p != 0) {
             while (1) {
                 u16 op = p->op;
-                if (op == 0xFF05) break;
-                if (op == 0xFF0E) {
+                if (op == SCRIPT_OP_CODE_END) break;
+                if (op == SCRIPT_OP_CODE_GOTO) {
                     p = (ScriptOp *)(D_800C9E34 + p->param);
                     continue;
                 }
-                if (op == 0xFF15) {
+                if (op == SCRIPT_OP_CODE_SET_RETURN_VALUE) {
                     result = p->param;
                 }
                 p++;
@@ -998,8 +999,8 @@ s32 func_800BEDF0(u8 *output) {
     if (p != 0) {
         while (1) {
             u16 op = p->op;
-            if (op == 0xFF05) break;
-            if (op == 0xFF0E) {
+            if (op == SCRIPT_OP_CODE_END) break;
+            if (op == SCRIPT_OP_CODE_GOTO) {
                 p = (ScriptOp *)(D_800C96D0 + p->param);
                 continue;
             }

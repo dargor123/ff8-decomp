@@ -2,6 +2,7 @@
 #include "psxsdk/libc.h"
 #include "gamestate.h"
 #include "world.h"
+#include "world/script_op.h"
 #include "world/we_object5.h"
 #include "world/we_object9.h"
 #include "world/we_object3.h"
@@ -363,8 +364,8 @@ s32 func_800BC46C(u16 *out) {
     stream = func_800AF004(D_800C96D0, 0);
     if (stream != 0) {
         while (1) {
-            if (stream->op == 0xFF05) break;
-            if (stream->op == 0xFF0E) {
+            if (stream->op == SCRIPT_OP_CODE_END) break;
+            if (stream->op == SCRIPT_OP_CODE_GOTO) {
                 stream = (ScriptOp *)(D_800C96D0 + stream->param);
             } else {
                 found = 1;

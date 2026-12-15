@@ -3,6 +3,7 @@
 #include "psxsdk/libgpu.h"
 #include "psxsdk/libgte.h"
 #include "world.h"
+#include "world/script_op.h"
 #include "world/we_object0.h"
 #include "world/we_object1.h"
 #include "world/we_object2.h"
@@ -607,14 +608,14 @@ s32 func_800ADE24(u8 *actor, SlotEntry *slot, Slot *ctx) {
 
     while (1) {
         u16 op = p->op;
-        if (op == 0xFF05) break;
+        if (op == SCRIPT_OP_CODE_END) break;
 
-        if (op == 0xFF0E) {
+        if (op == SCRIPT_OP_CODE_GOTO) {
             p = (ScriptOp *)(D_800D2288 + p->param);
             continue;
         }
 
-        if (op == 0xFF13 || op == 0xFF14) {
+        if (op == SCRIPT_OP_CODE_ADD_ENTITY || op == SCRIPT_OP_CODE_ADD_ENTITY_ALT) {
             u16 paramVal = p->param;
             s32 lowByte = *(u8 *)&p->param;
             s32 highByte = paramVal >> 8;
@@ -1103,9 +1104,9 @@ ScriptOp *func_800AF004(s32 *base, s32 flag) {
         ptr = (void *)base + offset;
         outerState = 0;
         while (result == NULL) {
-            if (ptr->op == 0xFF01) {
+            if (ptr->op == SCRIPT_OP_CODE_IF) {
                 outerState = 1;
-            } else if (ptr->op == 0xFF04) {
+            } else if (ptr->op == SCRIPT_OP_CODE_DO) {
                 outerState = 2;
                 innerState = 3;
             } else if (outerState == 0) {
@@ -1115,31 +1116,31 @@ ScriptOp *func_800AF004(s32 *base, s32 flag) {
                 if (val < 0) {
                     break;
                 }
-                if (val == 0 && ptr->op == 0xFF0E) {
+                if (val == 0 && ptr->op == SCRIPT_OP_CODE_GOTO) {
                     ptr = (void *)base + ptr->param;
                     continue;
                 }
             } else if (outerState == 2) {
-                if (ptr->op == 0xFF16) {
+                if (ptr->op == SCRIPT_OP_CODE_RETURN) {
                     if (flag != 0) {
                         break;
                     }
                     return result;
-                } else if (ptr->op == 0xFF05) {
+                } else if (ptr->op == SCRIPT_OP_CODE_END) {
                     if (innerState != outerState && innerState != 5) {
                         break;
                     }
-                } else if (ptr->op == 0xFF0A) {
+                } else if (ptr->op == SCRIPT_OP_CODE_IF_BLOCK) {
                     innerState = 1;
-                } else if (ptr->op == 0xFF0B) {
+                } else if (ptr->op == SCRIPT_OP_CODE_THEN) {
                     if (innerState == 1 || innerState == 4) {
                         innerState = 3;
                     }
-                } else if (ptr->op == 0xFF0C) {
+                } else if (ptr->op == SCRIPT_OP_CODE_ELSE_IF) {
                     if (innerState == outerState || innerState == 5) {
                         innerState = 4;
                     }
-                } else if (ptr->op == 0xFF0D) {
+                } else if (ptr->op == SCRIPT_OP_CODE_ELSE) {
                     if (innerState == outerState || innerState == 5) {
                         innerState = 6;
                     }
@@ -1151,12 +1152,12 @@ ScriptOp *func_800AF004(s32 *base, s32 flag) {
                         } else if (innerState == 4) {
                             innerState = 5;
                         }
-                    } else if (val == 0 && ptr->op == 0xFF0E) {
+                    } else if (val == 0 && ptr->op == SCRIPT_OP_CODE_GOTO) {
                         ptr = (void *)base + ptr->param;
                         continue;
                     }
                 } else if (innerState == 3 || innerState == 6) {
-                    if (ptr->op == 0xFF0E) {
+                    if (ptr->op == SCRIPT_OP_CODE_GOTO) {
                         ptr = (void *)base + ptr->param;
                         continue;
                     }
@@ -1175,20 +1176,20 @@ static s32 func_800AF28C(ScriptOp *p) {
     VECTOR vec1;
     s32 result = 1;
     switch (p->op) {
-    case 0xFF02:
+    case SCRIPT_OP_CODE_STORY_AT_LEAST:
         if ((D_800D23D8[110] | (D_800D23D8[111] << 8)) < p->param) {
             result = -1;
         }
         break;
-    case 0xFF1E:
+    case SCRIPT_OP_CODE_FAIL:
         result = -1;
         break;
-    case 0xFF03:
+    case SCRIPT_OP_CODE_STORY_BELOW:
         if ((D_800D23D8[110] | (D_800D23D8[111] << 8)) >= p->param) {
             result = -1;
         }
         break;
-    case 0xFF06:
+    case SCRIPT_OP_CODE_CHECK_REGION_NUMBER:
         if (D_800C4DAC != 0) {
             s32 param;
             s32 val1;
@@ -1205,7 +1206,7 @@ static s32 func_800AF28C(ScriptOp *p) {
             result = -1;
         }
         break;
-    case 0xFF07: {
+    case SCRIPT_OP_CODE_CHECK_TILE_POSITION: {
         s32 param;
         s32 x1;
         s32 y1;
@@ -1225,7 +1226,7 @@ static s32 func_800AF28C(ScriptOp *p) {
         }
         break;
     }
-    case 0xFF09:
+    case SCRIPT_OP_CODE_CHECK_VEHICLE_TYPE:
         if (D_800C4DA8 == 0) {
             switch (p->param) {
             case 128:
@@ -1263,17 +1264,17 @@ static s32 func_800AF28C(ScriptOp *p) {
                     result = -1;
                 }
                 break;
-            case 48:
+            case VEHICLE_BALAMB_GARDEN:
                 if (D_800C4D38 != 48) {
                     result = -1;
                 }
                 break;
-            case 49:
+            case VEHICLE_CHOCOBO:
                 if (D_800C4D38 != 49) {
                     result = -1;
                 }
                 break;
-            case 0x32:
+            case VEHICLE_RAGNAROK:
                 if (D_800C4D38 != 50) {
                     result = -1;
                 }
@@ -1281,7 +1282,7 @@ static s32 func_800AF28C(ScriptOp *p) {
             }
         }
         break;
-    case 0xFF0F:
+    case SCRIPT_OP_CODE_X_GREATER_THAN:
         if (D_800C4DAC != 0) {
             s32 param = p->param;
             s32 val1 = D_800C4DA0 + (D_800C4DA0 < 0 ? 3 : 0);
@@ -1293,7 +1294,7 @@ static s32 func_800AF28C(ScriptOp *p) {
             result = -1;
         }
         break;
-    case 0xFF10:
+    case SCRIPT_OP_CODE_Y_GREATER_THAN:
         if (D_800C4DAC != 0) {
             s32 param = p->param;
             s32 val1 = D_800C4DA4 + (D_800C4DA4 < 0 ? 3 : 0);
@@ -1305,7 +1306,7 @@ static s32 func_800AF28C(ScriptOp *p) {
             result = -1;
         }
         break;
-    case 0xFF11:
+    case SCRIPT_OP_CODE_X_LESS_THAN:
         if (D_800C4DAC != 0) {
             s32 param = p->param;
             s32 val1 = D_800C4DA0 + (D_800C4DA0 < 0 ? 3 : 0);
@@ -1317,7 +1318,7 @@ static s32 func_800AF28C(ScriptOp *p) {
             result = -1;
         }
         break;
-    case 0xFF12:
+    case SCRIPT_OP_CODE_Y_LESS_THAN:
         if (D_800C4DAC != 0) {
             s32 param = p->param;
             s32 val1 = D_800C4DA4 + (D_800C4DA4 < 0 ? 3 : 0);
@@ -1329,7 +1330,7 @@ static s32 func_800AF28C(ScriptOp *p) {
             result = -1;
         }
         break;
-    case 0xFF17: {
+    case SCRIPT_OP_CODE_CHECK_ENTITY_PROXIMITY: {
         s32 idx = 0;
         while (1) {
             idx = func_800BC688(p->param, idx + 1);
@@ -1356,7 +1357,7 @@ static s32 func_800AF28C(ScriptOp *p) {
         result = -1;
         break;
     }
-    case 0xFF1A:
+    case SCRIPT_OP_CODE_CHECK_TOUCHED_ENTITY:
         if (D_800C4D78 >= 0) {
             if (p->param != D_800DBFB8[D_800C4D78].marker) {
                 result = -1;
@@ -1365,7 +1366,7 @@ static s32 func_800AF28C(ScriptOp *p) {
             result = -1;
         }
         break;
-    case 0xFF1B:
+    case SCRIPT_OP_CODE_CHECK_TOUCHED_ENTITY_NO_VEHICLE:
         if (D_800C4D78 >= 0
             && p->param == D_800DBFB8[D_800C4D78].marker
             && D_800C5C18 != D_800C4D78
@@ -1381,7 +1382,7 @@ static s32 func_800AF28C(ScriptOp *p) {
             result = -1;
         }
         break;
-    case 0xFF1C: {
+    case SCRIPT_OP_CODE_CHECK_FACED_ENTITY:
         if (D_800C4D7C >= 0) {
             if (p->param == D_800DBFB8[D_800C4D7C].marker) {
                 u8 pad[8];
@@ -1402,8 +1403,7 @@ static s32 func_800AF28C(ScriptOp *p) {
         }
         result = -1;
         break;
-    }
-    case 0xFF1D:
+    case SCRIPT_OP_CODE_CHECK_FACED_ENTITY_NO_VEHICLE:
         if (D_800C4D7C >= 0) {
             if (p->param == D_800DBFB8[D_800C4D7C].marker
                 && D_800C5C18 != D_800C4D7C
@@ -1430,7 +1430,7 @@ static s32 func_800AF28C(ScriptOp *p) {
         }
         result = -1;
         break;
-    case 0xFF20:
+    case SCRIPT_OP_CODE_CHECK_BUTTON_INPUT:
         if (D_800C4DB4 == 0) {
             if (p->param == 0xFFFF) {
                 s8 val1 = D_800C96D8[0] != -1 ? ((u8)D_800C96D8[0] - 128) : 0;
@@ -1462,12 +1462,12 @@ static s32 func_800AF28C(ScriptOp *p) {
             }
         }
         break;
-    case 0xFF18:
-        if (p->param == 50) {
+    case SCRIPT_OP_CODE_CHECK_VEHICLE_APPROACHING:
+        if (p->param == VEHICLE_RAGNAROK) {
             if (D_800D23D8[0] != 6) {
                 result = -1;
             }
-        } else if (p->param == 48) {
+        } else if (p->param == VEHICLE_BALAMB_GARDEN) {
             if (D_800D23D8[0] != 9) {
                 result = -1;
             }
@@ -1475,12 +1475,12 @@ static s32 func_800AF28C(ScriptOp *p) {
             result = -1;
         }
         break;
-    case 0xFF19:
-        if (p->param == 50) {
+    case SCRIPT_OP_CODE_CHECK_VEHICLE_ACTIVE:
+        if (p->param == VEHICLE_RAGNAROK) {
             if (D_800D23D8[0] != 5) {
                 result = -1;
             }
-        } else if (p->param == 48) {
+        } else if (p->param == VEHICLE_BALAMB_GARDEN) {
             if (D_800D23D8[0] != 8) {
                 result = -1;
             }
@@ -1488,14 +1488,14 @@ static s32 func_800AF28C(ScriptOp *p) {
             result = -1;
         }
         break;
-    case 0xFF21:
+    case SCRIPT_OP_CODE_CHECK_BATTLE_STATE:
         if (D_800C4DB0 == 0) {
             if (p->param != ((*(u32 *)&D_800D226C->unk6C[0] >> 8) & 1)) {
                 result = -1;
             }
         }
         break;
-    case 0xFF22: {
+    case SCRIPT_OP_CODE_CHECK_LOCATION_ENTRY_INDEX: {
         s32 val1 = (s32)D_800C4D64 - 4;
         val1 -= (s32)D_800C97A0;
         val1 >>= 4;
@@ -1504,12 +1504,12 @@ static s32 func_800AF28C(ScriptOp *p) {
         }
         break;
     }
-    case 0xFF25:
+    case SCRIPT_OP_CODE_CHECK_WORLD_MAP_STATE:
         if (D_800D23D8[0] != p->param) {
             result = -1;
         }
         break;
-    case 0xFF27: {
+    case SCRIPT_OP_CODE_CHECK_BIT_FLAG: {
         s32 val1 = (s8)(p->param >> 8);
         s32 val2 = (D_800D226C->flags[(s8)p->param >= 32] >> ((u8)p->param & 0x1F)) & 1;
         if (val1 != val2) {
@@ -1518,29 +1518,29 @@ static s32 func_800AF28C(ScriptOp *p) {
         }
         break;
     }
-    case 0xFF29:
+    case SCRIPT_OP_CODE_CHECK_DIALOG_ANSWERED:
         D_800C97A4 = func_8009D864(p->param);
         if (D_800C97A4 < 0) {
             result = -1;
         }
         break;
-    case 0xFF2A:
+    case SCRIPT_OP_CODE_COMPARE_DIALOG_RESPONSE:
         if (p->param != D_800C97A4) {
             result = -1;
         }
         break;
-    case 0xFF2C: {
+    case SCRIPT_OP_CODE_CHECK_DIALOG_OPEN: {
         if (((s8)(p->param >> 8)) != func_8009D9C8((s8)p->param)) {
             result = -1;
         }
         break;
     }
-    case 0xFF2D:
+    case SCRIPT_OP_CODE_COMPARE_SCRIPT_VAR:
         if (D_800D226C->bytes[(s8)p->param] != (p->param >> 8)) {
             result = -1;
         }
         break;
-    case 0xFF2F: {
+    case SCRIPT_OP_CODE_CHECK_RANDOM_NUMBER: {
         u16 pack = func_8009CC3C() | (func_8009CC3C() << 8);
         if (pack >= p->param) {
             result = -1;
@@ -1548,44 +1548,44 @@ static s32 func_800AF28C(ScriptOp *p) {
         }
         break;
     }
-    case 0xFF30:
+    case SCRIPT_OP_CODE_COMPARE_SCRIPT_VAR_GT:
         if ((u8)D_800D226C->bytes[(s8)p->param] >= (p->param >> 8)) {
             result = -1;
             break;
         }
         break;
-    case 0xFF31:
+    case SCRIPT_OP_CODE_COMPARE_SCRIPT_VAR_LT:
         if ((p->param >> 8) >= D_800D226C->bytes[(s8)p->param]) {
             result = -1;
         }
         break;
-    case 0xFF32:
+    case SCRIPT_OP_CODE_CHECK_LOCATION_FLAG:
         if (p->param == (((D_800C4D64->textureFlags >> 3) ^ 1) & 1)) {
             result = -1;
             break;
         }
         break;
-    case 0xFF33:
+    case SCRIPT_OP_CODE_COMPARE_LOCATION_BYTE:
         if ((u8)p->param != D_800C4D64->groundType) {
             result = -1;
         }
         break;
-    case 0xFF34:
+    case SCRIPT_OP_CODE_CHECK_COMBAT_SCENE_ID:
         if (p->param != g_battleConfig.battleSceneId) {
             result = -1;
         }
         break;
-    case 0xFF35:
+    case SCRIPT_OP_CODE_CHECK_BATTLE_ESCAPED:
         if (p->param != (g_battleConfig.result == 4)) {
             result = -1;
         }
         break;
-    case 0xFF38:
+    case SCRIPT_OP_CODE_CHECK_MOVEMENT:
         if (p->param != (D_800C4D50 != 0)) {
             result = -1;
         }
         break;
-    case 0xFF39:
+    case SCRIPT_OP_CODE_CHECK_BATTLEVAR:
         if (p->param != g_gameState.mainData.unk1FC) {
             result = -1;
         }

@@ -2,6 +2,7 @@
 #define WORLD_WE_OBJECT6_H
 
 #include "world.h"
+#include "world/script_op.h"
 #include "world/we_object3.h"
 #include "world/we_object2.h"
 #include "world/we_object10.h"
