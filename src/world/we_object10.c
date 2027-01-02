@@ -489,7 +489,17 @@ s32 func_800BDEF4(WorldObjectInstance *arg0, s32 arg1, s32 arg2) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object10", func_800BE040);
+void func_800BE040(void) {
+    VECTOR pos = D_800DD6A8[0].entries[1].pos;
+    SVECTOR vec = D_800DD6A8[0].entries[1].unk18;
+    s32 val = func_8009CC3C();
+    vec.vy += 512 + (val - 128) * 4;
+    func_800AC0A0(0, &pos, &vec, 3);
+    vec = D_800DD6A8[0].entries[1].unk18;
+    val = func_8009CC3C();
+    vec.vy -= 512 + (val - 128) * 4;
+    func_800AC0A0(0, &pos, &vec, 3);
+}
 
 
 /**
@@ -1027,7 +1037,37 @@ s32 func_800BEC1C(s32 vehicleId) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object10", func_800BEC60);
+void func_800BEC60(WorldObjList *objList) {
+    SVECTOR svec;
+    VECTOR vec;
+    ActorRecord *rec;
+    TrackEntry *entry;
+    u32 best;
+    u32 sum;
+    s32 i;
+    s32 j;
+
+    rec = D_800DD6A8;
+    for (i = 0; objList->unk2[i] != 0xFF && i < 2; i++, rec++) {
+        best = -1;
+        entry = rec->entries;
+        for (j = 0; j < rec->count; j++, entry++) {
+            if (entry->unk30 == 1) {
+                svec.vx = D_800C9770[0].vx - entry->screen.vx;
+                svec.vy = D_800C9770[0].vy - entry->screen.vy;
+                svec.vz = D_800C9770[0].vz - entry->screen.vz;
+                gte_ldsv(&svec);
+                gte_SQR(0);
+                gte_stlvnl(&vec);
+                sum = vec.vx + vec.vy + vec.vz;
+                if (best > sum) {
+                    best = sum;
+                }
+            }
+        }
+        rec->field20 = best;
+    }
+}
 
 /**
  * @brief Search g_gameState array for an active entry with type 0xA2.
