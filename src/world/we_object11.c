@@ -174,7 +174,15 @@ static void func_800C0224(s32 idx, VECTOR *arg1, s32 arg2) {
 }
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800C02D8);
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800C0CA4);
+
+static s32 func_800C0CA4(s32 idx, s32 arg1, Model *model) {
+    if (D_800E1D58[idx] != NULL) {
+        return 0;
+    }
+    D_800E1D58[idx] = model;
+    model->unk44 = 0;
+    return func_800C02D8(arg1, 17, idx, idx);
+}
 
 void *func_800C0D00(s32 arg0, s32 arg1, ModelInstance *inst) {
     ModelInstance **pInst;
@@ -317,7 +325,28 @@ void *func_800C0D00(s32 arg0, s32 arg1, ModelInstance *inst) {
     return addr;
 }
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800C1718);
+static s32 *func_800C1718(s32 idx, Model *model, ModelInstance *inst) {
+    if (D_800DDB00[idx] != NULL) {
+        return NULL;
+    }
+    D_800DDB00[idx] = inst;
+    inst->model = model;
+    D_800DDB00[idx]->renderFlags = 0;
+    D_800DDB00[idx]->unk10.vx = 0;
+    D_800DDB00[idx]->unk10.vy = 400;
+    D_800DDB00[idx]->unk10.vz = 0;
+    D_800DDB00[idx]->unk18.vx = 0;
+    D_800DDB00[idx]->unk18.vy = 0;
+    D_800DDB00[idx]->unk18.vz = 0;
+    D_800DDB00[idx]->unk20.vx = ONE;
+    D_800DDB00[idx]->unk20.vy = ONE;
+    D_800DDB00[idx]->unk20.vz = ONE;
+    D_800DDB00[idx]->unk50 = 0;
+    D_800DDB00[idx]->animationPhase = 0;
+    D_800DDB00[idx]->renderFlags = 0;
+    return &inst->subBuffer;
+}
+
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800C17E4);
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800C22B0);
 
