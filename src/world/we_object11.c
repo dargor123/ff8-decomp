@@ -139,8 +139,40 @@ void func_800C0084(s32 idx, SVECTOR *arg1, s32 arg2) {
     slot->renderFlags &= ~(ENTITY_RENDER_FLAG_8 | ENTITY_RENDER_FLAG_10);
 }
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800C0154);
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800C0224);
+void func_800C0154(s32 idx, SVECTOR *arg1, s32 arg2) {
+    ModelInstance *slot;
+    switch (arg2) {
+    case 0:
+        D_800DDB00[idx]->unk18 = *arg1;
+        slot = D_800DDB00[idx];
+        break;
+    case 1:
+        D_800DDB00[idx]->unk18.vx += arg1->vx;
+        D_800DDB00[idx]->unk18.vy += arg1->vy;
+        D_800DDB00[idx]->unk18.vz += arg1->vz;
+        slot = D_800DDB00[idx];
+        break;
+    default:
+        return;
+    }
+    slot->renderFlags &= ~(ENTITY_RENDER_FLAG_8 | ENTITY_RENDER_FLAG_10);
+}
+
+static void func_800C0224(s32 idx, VECTOR *arg1, s32 arg2) {
+    ModelInstance *slot;
+    switch (arg2) {
+    case 0:
+        slot = D_800DDB00[idx];
+        slot->unk20 = *arg1;
+        break;
+    case 1:
+        D_800DDB00[idx]->unk20.vx += arg1->vx;
+        D_800DDB00[idx]->unk20.vy += arg1->vy;
+        D_800DDB00[idx]->unk20.vz += arg1->vz;
+        break;
+    }
+}
+
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800C02D8);
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800C0CA4);
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800C0D00);
