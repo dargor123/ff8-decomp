@@ -105,8 +105,40 @@ static void func_800BFD10(s32 *ot, s32 unused, ModelInstance **inst) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800BFFEC);
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800C0084);
+void func_800BFFEC(void) {
+    s32 i;
+    for (i = 0; i < 64; i++) {
+        D_800E1D58[i] = NULL;
+    }
+    for (i = 0; i < 32; i++) {
+        D_800DDB00[i] = NULL;
+    }
+    SetFarColor(0, 60, 120);
+    SetFogFar(2048, 512);
+    SetFogNear(512, 512);
+    SetColorMatrix(&D_800C5DB8);
+    SetLightMatrix(&D_800C5DD8);
+}
+
+void func_800C0084(s32 idx, SVECTOR *arg1, s32 arg2) {
+    ModelInstance *slot;
+    switch (arg2) {
+    case 0:
+        D_800DDB00[idx]->unk10 = *arg1;
+        slot = D_800DDB00[idx];
+        break;
+    case 1:
+        D_800DDB00[idx]->unk10.vx += arg1->vx;
+        D_800DDB00[idx]->unk10.vy += arg1->vy;
+        D_800DDB00[idx]->unk10.vz += arg1->vz;
+        slot = D_800DDB00[idx];
+        break;
+    default:
+        return;
+    }
+    slot->renderFlags &= ~(ENTITY_RENDER_FLAG_8 | ENTITY_RENDER_FLAG_10);
+}
+
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800C0154);
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800C0224);
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800C02D8);
