@@ -33,9 +33,225 @@ static void func_800BBD74(WorldObjectInstance *src, s32 visRange);
 static void func_800BBF0C(WorldObjectInstance *src);
 static void func_800BC09C(WorldObjectInstance *src);
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object9", func_800BA870);
+s32 func_800BA870(ST_FUNC_800BA870 *arg0) {
+    SVECTOR svecsBuf[5];
+    s32 wordBuf[6];
+    VECTOR vecBuf1;
+    VECTOR vecBuf2;
+    s32 ret;
+    s32 i;
+    s32 j;
+    s32 primIdx;
+    void *prim;
+    LINE_G2 *line;
+    s32 color;
+    s32 val1;
+    SVECTOR *svec1;
+    SVECTOR *svec2;
+    s32 svecIdx;
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object9", func_800BAC84);
+    ret = 0;
+    SetRotMatrix(&D_800C9838);
+    SetTransMatrix(&D_800C9838);
+    for (i = 0; i < 8; i++, arg0++) {
+        if (D_800D244C != &D_800CA040) {
+            line = &D_800DD0D8[i * 4];
+        } else {
+            line = &D_800DD0D8[(i + 8) * 4];
+        }
+
+        for (j = 0; j < 5; j++) {
+            arg0->unk38[j] += 0x400;
+        }
+
+        for (j = 0; j < 5; j++) {
+            val1 = arg0->unk38[j];
+            if (val1 < 0) {
+                val1 = 0;
+            }
+            if (val1 > ONE * 6) {
+                val1 = ONE * 6;
+                ret = 1;
+            }
+            val1 = CLAMP(val1, 0, ONE * 6);
+            svecIdx = val1 / ONE;
+            svec1 = (void *)arg0->unk00 + svecIdx * 8;
+            if (svecIdx < 6) {
+                svec2 = (void *)arg0->unk00 + (svecIdx + 1) * 8;
+            } else {
+                svec2 = svec1;
+            }
+            vecBuf2.vx = svec2->vx;
+            vecBuf2.vy = svec2->vy;
+            vecBuf2.vz = svec2->vz;
+            gte_ldfc(&vecBuf2);
+            gte_lddp(val1 & 0xFFF);
+            gte_ldsv(svec1);
+            gte_intpl();
+            gte_stsv(&svecsBuf[j]);
+        }
+
+        for (j = 0; j < 2; j++) {
+            gte_ldv3c(&svecsBuf[j * 3]);
+            gte_rtpt();
+            gte_stsxy3c(&wordBuf[j * 3]);
+        }
+
+        gte_stsz3c(&vecBuf1);
+
+        if (vecBuf1.vx < vecBuf1.vy) {
+            primIdx = vecBuf1.vx < vecBuf1.vz ? vecBuf1.vx : vecBuf1.vz;
+        } else {
+            primIdx = vecBuf1.vy < vecBuf1.vz ? vecBuf1.vy : vecBuf1.vz;
+        }
+
+        primIdx >>= 2;
+        if (primIdx < ONE * 2U) {
+            for (j = 0; j < 4; j++, line++) {
+                setlen(line, 4);
+                setcode(line, 0x50);
+                setSemiTrans(line, 1);
+                color = (4 - j) * 32;
+                setRGB0(line, color, 0, color);
+                color = (3 - j) * 32;
+                setRGB1(line, color, 0, color);
+                *(s32 *)&line->x0 = *(s32 *)&wordBuf[j];
+                *(s32 *)&line->x1 = *(s32 *)&wordBuf[j + 1];
+                addPrim(&D_800D244C->primList[primIdx >> 1], line);
+            }
+
+            if (D_800D244C == &D_800CA040) {
+                prim = &D_800DD5D8[(i + 8) * 8];
+            } else {
+                prim = &D_800DD5D8[i * 8];
+            }
+
+            setDrawTPage(prim, 0, 1, getTPage(0, 1, 0, 0));
+            addPrim(&D_800D244C->primList[primIdx >> 1], prim);
+        }
+    }
+    return ret;
+}
+
+void func_800BAC84(ST_FUNC_800BA870 *arg0) {
+    SVECTOR vec00;
+    SVECTOR vec01;
+    SVECTOR vec02;
+    SVECTOR vec03;
+    SVECTOR vec04;
+    SVECTOR vec05;
+    SVECTOR vec06;
+    SVECTOR vec07;
+    MATRIX mat;
+    SVECTOR vec08;
+    SVECTOR vec09;
+    SVECTOR vec10;
+    SVECTOR vec11;
+    s32 i;
+    s32 j;
+    s32 x;
+    s32 y;
+    s32 z;
+
+    memset(&vec02, 0, sizeof(SVECTOR));
+    memset(&vec03, 0, sizeof(SVECTOR));
+
+    vec00 = D_800DBFB8[D_800C5C18].camPosition;
+    vec00.vy -= 200;
+
+    for (i = 0; i < 8; i++, arg0++) {
+        vec02.vy = i * 512 + func_8009CC3C();
+
+        arg0->unk00[6] = vec00;
+        arg0->unk00[6].vx += func_8009CC3C() >> 3;
+        arg0->unk00[6].vy += func_8009CC3C() >> 3;
+        arg0->unk00[6].vz += func_8009CC3C() >> 3;
+
+        vec03.vz = (func_8009CC3C() >> 2) + 100;
+
+        RotMatrix(&vec02, &mat);
+        gte_SetRotMatrix(&mat);
+
+        x = vec00.vx;
+        y = vec00.vy;
+        z = vec00.vz;
+
+        gte_ldtr(x, y, z);
+        gte_ldv0(&vec03);
+        gte_mvmva(1, 0, 0, 0, 0);
+        gte_stlvnl(&vec04);
+
+        arg0->unk00[0].vx = vec04.vx;
+        arg0->unk00[0].vy = vec04.vz;
+        arg0->unk00[0].vz = vec05.vx;
+        arg0->unk00[0].vy += 200;
+
+        vec03.vz += func_8009CC3C() - 50;
+
+        gte_ldv0(&vec03);
+        gte_mvmva(1, 0, 0, 0, 0);
+        gte_stlvnl(&vec04);
+
+        vec01.vx = vec04.vx;
+        vec01.vy = vec04.vz;
+        vec01.vz = vec05.vx;
+        vec01.vy = vec04.vz - 512;
+
+        vec06.vx = vec04.vx - arg0->unk00[0].vx;
+        vec06.vy = vec01.vy - arg0->unk00[0].vy;
+        vec06.vz = vec05.vx - arg0->unk00[0].vz;
+
+        vec06.vx >>= 2;
+        vec06.vy >>= 2;
+        vec06.vz >>= 2;
+
+        vec07.vx = vec00.vx - vec04.vx;
+        vec07.vy = vec00.vy - vec01.vy;
+        vec07.vz = vec00.vz - vec05.vx;
+
+        vec07.vx >>= 2;
+        vec07.vy >>= 2;
+        vec07.vz >>= 2;
+
+        for (j = 0; j < 5; j++) {
+            vec08 = vec06;
+
+            vec08.vx *= j;
+            vec08.vy *= j;
+            vec08.vz *= j;
+
+            vec09.vx = arg0->unk00[0].vx + vec08.vx;
+            vec09.vy = arg0->unk00[0].vy + vec08.vy;
+            vec09.vz = arg0->unk00[0].vz + vec08.vz;
+
+            vec08 = vec07;
+
+            vec08.vx *= j;
+            vec08.vy *= j;
+            vec08.vz *= j;
+
+            vec10.vx = vec01.vx + vec08.vx;
+            vec10.vy = vec01.vy + vec08.vy;
+            vec10.vz = vec01.vz + vec08.vz;
+
+            vec11.vx = vec10.vx - vec09.vx;
+            vec11.vy = vec10.vy - vec09.vy;
+            vec11.vz = vec10.vz - vec09.vz;
+
+            vec11.vx >>= 2;
+            vec11.vy >>= 2;
+            vec11.vz >>= 2;
+
+            vec11.vx *= j;
+            vec11.vy *= j;
+            vec11.vz *= j;
+
+            (&arg0->unk00[j + 1])->vx = vec09.vx + vec11.vx;
+            (&arg0->unk00[j + 1])->vy = vec09.vy + vec11.vy;
+            (&arg0->unk00[j + 1])->vz = vec09.vz + vec11.vz;
+        }
+    }
+}
 
 /*
  * func_800BB150: message dispatch with counter + template expansion.
