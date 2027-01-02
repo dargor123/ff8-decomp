@@ -1,4 +1,5 @@
 #include "common.h"
+#include "psxsdk/libgpu.h"
 #include "psxsdk/libgte.h"
 #include "world/we_object10.h"
 #include "world/we_object11.h"
@@ -250,41 +251,49 @@ void *func_800C0D00(s32 arg0, s32 arg1, ModelInstance *inst) {
         polyG3 = addr;
         for (j = 0; j < D_800E1D58[arg1]->g3Count; polyG3++, j++) {
             func_8004D684(polyG3);
-            polyG3->r0 = D_800E1D58[arg1]->unk04[j].unkC.r;
-            polyG3->g0 = D_800E1D58[arg1]->unk04[j].unkC.g;
-            polyG3->b0 = D_800E1D58[arg1]->unk04[j].unkC.b;
-            polyG3->r1 = D_800E1D58[arg1]->unk04[j].unk10.r;
-            polyG3->g1 = D_800E1D58[arg1]->unk04[j].unk10.g;
-            polyG3->b1 = D_800E1D58[arg1]->unk04[j].unk10.b;
-            polyG3->r2 = D_800E1D58[arg1]->unk04[j].unk14.r;
-            polyG3->g2 = D_800E1D58[arg1]->unk04[j].unk14.g;
-            polyG3->b2 = D_800E1D58[arg1]->unk04[j].unk14.b;
+            setRGB0(polyG3,
+                    D_800E1D58[arg1]->unk04[j].unkC.r,
+                    D_800E1D58[arg1]->unk04[j].unkC.g,
+                    D_800E1D58[arg1]->unk04[j].unkC.b);
+            setRGB1(polyG3,
+                    D_800E1D58[arg1]->unk04[j].unk10.r,
+                    D_800E1D58[arg1]->unk04[j].unk10.g,
+                    D_800E1D58[arg1]->unk04[j].unk10.b);
+            setRGB2(polyG3,
+                    D_800E1D58[arg1]->unk04[j].unk14.r,
+                    D_800E1D58[arg1]->unk04[j].unk14.g,
+                    D_800E1D58[arg1]->unk04[j].unk14.b);
         }
 
         polyG4 = (POLY_G4 *)polyG3;
         for (j = 0; j < D_800E1D58[arg1]->g4Count; polyG4++, j++) {
             func_8004D6C4(polyG4);
-            polyG4->r0 = D_800E1D58[arg1]->unk08[j].unk10.r;
-            polyG4->g0 = D_800E1D58[arg1]->unk08[j].unk10.g;
-            polyG4->b0 = D_800E1D58[arg1]->unk08[j].unk10.b;
-            polyG4->r1 = D_800E1D58[arg1]->unk08[j].unk14.r;
-            polyG4->g1 = D_800E1D58[arg1]->unk08[j].unk14.g;
-            polyG4->b1 = D_800E1D58[arg1]->unk08[j].unk14.b;
-            polyG4->r2 = D_800E1D58[arg1]->unk08[j].unk18.r;
-            polyG4->g2 = D_800E1D58[arg1]->unk08[j].unk18.g;
-            polyG4->b2 = D_800E1D58[arg1]->unk08[j].unk18.b;
-            polyG4->r3 = D_800E1D58[arg1]->unk08[j].unk1C.r;
-            polyG4->g3 = D_800E1D58[arg1]->unk08[j].unk1C.g;
-            polyG4->b3 = D_800E1D58[arg1]->unk08[j].unk1C.b;
+            setRGB0(polyG4,
+                    D_800E1D58[arg1]->unk08[j].unk10.r,
+                    D_800E1D58[arg1]->unk08[j].unk10.g,
+                    D_800E1D58[arg1]->unk08[j].unk10.b);
+            setRGB1(polyG4,
+                    D_800E1D58[arg1]->unk08[j].unk14.r,
+                    D_800E1D58[arg1]->unk08[j].unk14.g,
+                    D_800E1D58[arg1]->unk08[j].unk14.b);
+            setRGB2(polyG4,
+                    D_800E1D58[arg1]->unk08[j].unk18.r,
+                    D_800E1D58[arg1]->unk08[j].unk18.g,
+                    D_800E1D58[arg1]->unk08[j].unk18.b);
+            setRGB3(polyG4,
+                    D_800E1D58[arg1]->unk08[j].unk1C.r,
+                    D_800E1D58[arg1]->unk08[j].unk1C.g,
+                    D_800E1D58[arg1]->unk08[j].unk1C.b);
         }
 
         addr = polyG4;
         polyFt3 = addr;
         for (j = 0; j < D_800E1D58[arg1]->triangleCount; polyFt3++, j++) {
             func_8004D664(addr);
-            polyFt3->r0 = D_800E1D58[arg1]->triangles[j].unk10.r;
-            polyFt3->g0 = D_800E1D58[arg1]->triangles[j].unk10.g;
-            polyFt3->b0 = D_800E1D58[arg1]->triangles[j].unk10.b;
+            setRGB0(polyFt3,
+                    D_800E1D58[arg1]->triangles[j].unk10.r,
+                    D_800E1D58[arg1]->triangles[j].unk10.g,
+                    D_800E1D58[arg1]->triangles[j].unk10.b);
             polyFt3->pad1 = D_800E1D58[arg1]->triangles[j].unk10.cd;
             polyFt3->tpage = D_800E1D58[arg1]->triangles[j].unkE;
             polyFt3->clut = D_800E1D58[arg1]->triangles[j].unkC;
@@ -297,9 +306,10 @@ void *func_800C0D00(s32 arg0, s32 arg1, ModelInstance *inst) {
         polyFt4 = addr;
         for (j = 0; j < D_800E1D58[arg1]->quadCount; polyFt4++, j++) {
             func_8004D6A4(addr);
-            polyFt4->r0 = D_800E1D58[arg1]->quads[j].unk14.r;
-            polyFt4->g0 = D_800E1D58[arg1]->quads[j].unk14.g;
-            polyFt4->b0 = D_800E1D58[arg1]->quads[j].unk14.b;
+            setRGB0(polyFt4,
+                    D_800E1D58[arg1]->quads[j].unk14.r,
+                    D_800E1D58[arg1]->quads[j].unk14.g,
+                    D_800E1D58[arg1]->quads[j].unk14.b);
             polyFt4->pad1 = D_800E1D58[arg1]->quads[j].unk14.cd;
             polyFt4->tpage = D_800E1D58[arg1]->quads[j].unk12;
             polyFt4->clut = D_800E1D58[arg1]->quads[j].unk10;
