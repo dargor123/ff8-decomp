@@ -1,5 +1,7 @@
-#include "world/we_object11.h"
+#include "common.h"
+#include "psxsdk/libgte.h"
 #include "world/we_object10.h"
+#include "world/we_object11.h"
 
 #define LOOKUP_TARGET_BUFFER_COUNT 2
 
@@ -15,10 +17,94 @@ enum {
     UNK_800C239C_29 = 29,
 };
 
+extern MATRIX D_800C5DB8;
+extern MATRIX D_800C5DD8;
+extern ModelInstance *D_800DD8F8[];
+extern s32 D_800DDB80[];
+extern Model *D_800E1D58[];
+extern s16 D_800E1E58[];
+
+static void func_800BFD10(s32 *ot, s32 unused, ModelInstance **inst);
+static s32 func_800C02D8(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+static void func_800C0224(s32 idx, VECTOR *arg1, s32 arg2);
+static s32 func_800C0CA4(s32 idx, s32 arg1, Model *model);
+static s32 *func_800C1718(s32 idx, Model *model, ModelInstance *inst);
+static u8 *func_800C22B0(s32 idx, u32 arg1);
+static void func_800C3278(s32 *arg0, MATRIX *m);
+static void func_800C3674(SVECTOR *arg0, s32 *arg1, s16 *arg2, s32 arg3);
+static void func_800C3714(POLY_FT3 *arg0, ModelTriangle *arg1, s32 *arg2, s32 arg3);
+static void func_800C3918(POLY_FT4 *arg0, ModelQuad *arg1, s32 *arg2, s32 arg3);
+
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800BF80C);
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800BFBFC);
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800BFCC0);
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800BFD10);
+
+void func_800BFCC0(s32 *ot, MATRIX *m) {
+    s32 i;
+    for (i = 0; i < 32; i++) {
+        D_800DD8F8[i] = D_800DDB00[i];
+    }
+    func_800C3278(&ot[1], m);
+}
+
+static void func_800BFD10(s32 *ot, s32 unused, ModelInstance **inst) {
+    s32 i;
+    s32 j;
+    s32 k;
+    u16 tri;
+    u16 quad;
+    POLY_G4 *polysG4_1;
+    POLY_FT3 *polysFt3_1;
+    POLY_G4 *polysG4_2;
+    POLY_FT3 *polysFt3_2;
+    POLY_FT4 *polysFt4_2;
+
+    tri = 0;
+    quad = 0;
+    for (i = 0; i < (*inst)->model->drawGroupCount; i++) {
+        k = 0;
+        for (
+            j = (*inst)->model->drawGroups[i].firstSkinObjectIndex;
+            j < (*inst)->model->drawGroups[i].firstSkinObjectIndex + (*inst)->model->drawGroups[i].skinObjectCount;
+            j++
+        ) {
+            SetRotMatrix(&(*inst)->bones[(*inst)->model->skinObjects[j].boneId].transform);
+            SetTransMatrix(&(*inst)->bones[(*inst)->model->skinObjects[j].boneId].transform);
+            func_800C3674(
+                &(*inst)->model->vertices[(*inst)->model->skinObjects[j].firstVertexIndex],
+                &D_800DDB80[k],
+                &D_800E1E58[k],
+                (*inst)->model->skinObjects[j].vertexCount
+            );
+            k += (*inst)->model->skinObjects[j].vertexCount;
+        }
+
+        polysG4_1 = (void *)(*inst)->prims + (*inst)->model->g3Count * sizeof(POLY_G3);
+        polysFt3_1 = (void *)polysG4_1 + (*inst)->model->g4Count * sizeof(POLY_G4);
+
+        func_800C3714(
+            &polysFt3_1[tri],
+            &(*inst)->model->triangles[tri],
+            &ot[1],
+            (*inst)->model->drawGroups[i].triangleCount
+        );
+
+        tri += (*inst)->model->drawGroups[i].triangleCount;
+
+        polysG4_2 = (void *)(*inst)->prims + (*inst)->model->g3Count * sizeof(POLY_G3);
+        polysFt3_2 = (void *)polysG4_2 + (*inst)->model->g4Count * sizeof(POLY_G4);
+        polysFt4_2 = (void *)polysFt3_2 + (*inst)->model->triangleCount * sizeof(POLY_FT3);
+
+        func_800C3918(
+            &polysFt4_2[quad],
+            &(*inst)->model->quads[quad],
+            &ot[1],
+            (*inst)->model->drawGroups[i].quadCount
+        );
+
+        quad += (*inst)->model->drawGroups[i].quadCount;
+    }
+}
+
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800BFFEC);
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800C0084);
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800C0154);
