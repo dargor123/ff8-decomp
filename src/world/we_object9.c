@@ -253,116 +253,258 @@ void func_800BAC84(ST_FUNC_800BA870 *arg0) {
     }
 }
 
-/*
- * func_800BB150: message dispatch with counter + template expansion.
- *
- * Behavior:
- *  1. Decrement @c D_800C5D84 timer (conditional on @c D_800C4D4C), or call
- *     @c func_8009D8A8(1) when the timer hit zero.
- *  2. Gate on @c g_currentVehicle being in [0x22, 0x28] or == 0x20.
- *  3. Early-return if @c D_800D23D8 flag is set.
- *  4. If @c entity->field70 > 0x1FFFF: scan inventory for an item with id
- *     @c 0xA2 and non-zero count; decrement that count, then either expand
- *     a message template and emit it (@c func_8009B358) or emit a
- *     placeholder.
- *  5. Otherwise: call @c func_800BED90 and apply @c func_800BD7A4 scaling.
- *
- * The reference C below — written as a 1998 author would have — matches
- * at ~77% (base score ~4860, after permuter exploration ~2300). Remaining
- * gaps are gcc basic-block ordering and stack-frame allocation choices
- * that don't yield to clean source-level refactoring. Kept as INCLUDE_ASM
- * until a non-hacky approach is found.
- *
- *   void func_800BB150(Entity *entity) {
- *       s32 cmd, i;
- *       ItemSlot *items;
- *
- *       // Decrement message-display timer; reinit when it expires.
- *       if (D_800C5D84 > 0) {
- *           if (D_800C4D4C != 0) D_800C5D84--;
- *       } else {
- *           func_8009D8A8(1);
- *       }
- *
- *       // Only run for valid command types.
- *       cmd = g_currentVehicle;
- *       if ((u32)(cmd - 0x22) >= 7 && cmd != 0x20) return;
- *       if (D_800D23D8 != 0) return;
- *
- *       if (entity->field70 > 0x1FFFF) {
- *           func_800B00D8(D_800DBFB8[D_800C5C18].marker);
- *
- *           // Find first inventory slot holding item 0xA2.
- *           items = g_gameState.mainData.itemSlots;
- *           D_800DBFA4 = -1;
- *           D_800DBFA8 = 0;
- *           for (i = 0; i < ITEM_SLOT_COUNT; i++) {
- *               if (items[i].id == 0xA2 && (s8)items[i].count > 0) {
- *                   D_800DBFA4 = i;
- *                   items[i].count--;
- *                   D_800DBFA8 = items[i].count;
- *                   break;
- *               }
- *           }
- *
- *           if (D_800DBFA8 > 0) {
- *               u8 *itemName = D_800DCC78;
- *               u8 *qtyStr   = D_800DCCF8;
- *               u8 *msgBuf   = D_800DCB78;
- *               TemplateTable *tpl;
- *               u8 *src;
- *               s32 j;
- *
- *               // Build the two substitution strings.
- *               itemName[0] = 0;
- *               func_800BCE74(itemName, 0xA2);
- *               qtyStr[0] = 0;
- *               func_800BC974(qtyStr, D_800DBFA8);
- *               msgBuf[0] = 0;
- *
- *               // Walk the template, expanding 0x0A-prefixed substitutions.
- *               tpl = D_800C9FE8;
- *               src = (u8 *)tpl + ((s32 *)tpl)[0];
- *               j = 0;
- *               while (src[j] != 0x0A || src[j + 1] != 0xFF) {
- *                   if (src[j] == 0x0A) {
- *                       j++;
- *                       if (src[j] >= 0x20) {
- *                           s32 code = src[j] - 0x20;
- *                           if (code == 0 && itemName[0] != 0)
- *                               strcat(msgBuf, itemName);
- *                           else if (code == 1 && qtyStr[0] != 0)
- *                               strcat(msgBuf, qtyStr);
- *                       }
- *                   } else {
- *                       // Append a glyph from the global character table.
- *                       u8 c = src[j];
- *                       StringTable *chtable = D_800C97D4;
- *                       u8 *charStr = (u8 *)chtable + chtable->first[c];
- *                       s32 len = 0, k;
- *                       if (msgBuf[0] != 0) {
- *                           do { len++; } while (msgBuf[len] != 0);
- *                       }
- *                       for (k = 0; (msgBuf[len] = charStr[k]) != 0; k++, len++);
- *                   }
- *                   j++;
- *               }
- *
- *               func_8009B358(1, -2, msgBuf);
- *           } else {
- *               func_8009B358(1, 0x2B, NULL);
- *           }
- *
- *           entity->field70 = 0;
- *           D_800C5D84 = 30;
- *       } else if (func_800BED90(0, 0) != 0) {
- *           entity->field70 += func_800BD7A4(g_currentVehicle, D_800C4D4C);
- *       }
- *   }
- */
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object9", func_800BB150);
+s32 func_800BB150(Slot *slot) {
+    u8 pad[16];
+    u8 *src;
+    u8 *dst;
+    u8 *itemName;
+    u8 *itemQtyStr;
+    s32 i;
+    s32 j;
+    s32 k;
+    s32 len;
+    u8 ch;
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object9", func_800BB4E8);
+    if (D_800C5D84 > 0) {
+        if (D_800C4D4C != 0) {
+            D_800C5D84--;
+        }
+    } else {
+        func_8009D8A8(1);
+    }
+
+    if (
+        (g_currentVehicle - 34 >= 7 && g_currentVehicle != VEHICLE_CAR)
+        || D_800D23D8.header[0] != 0
+    ) {
+        return 0;
+    }
+
+    if (slot->unk70 > 0x1FFFF) {
+        GameState *gs = &g_gameState;
+        ConvertModelIdToVehicleId(D_800DBFB8[D_800C5C18].modelId);
+        D_800DBFA4 = -1;
+        D_800DBFA8 = 0;
+        for (i = 0; i < ITEM_SLOT_COUNT; i++) {
+            s32 id = gs->mainData.itemSlots[i].id;
+            s32 count = gs->mainData.itemSlots[i].count;
+            if (id == ITEM_FUEL && count > 0) {
+                D_800DBFA4 = i;
+                gs->mainData.itemSlots[i].count--;
+                D_800DBFA8 = gs->mainData.itemSlots[D_800DBFA4].count;
+                break;
+            }
+        }
+
+        if (D_800DBFA8 > 0) {
+            D_800DCC78[0] = 0;
+            func_800BCE74(D_800DCC78, ITEM_FUEL);
+
+            D_800DCCF8[0] = 0;
+            func_800BC974(D_800DCCF8, D_800DBFA8);
+
+            D_800DCB78[0] = 0;
+
+            dst = D_800DCB78;
+            itemName = D_800DCC78;
+            itemQtyStr = D_800DCCF8;
+
+            src = (u8 *)D_800C9FE8 + D_800C9FE8->offsets[0];
+            for (j = 0; src[j] != 10 || src[j + 1] != 0xFF; j++) {
+                if (src[j] == 10) {
+                    j++;
+                    if (src[j] >= 32) {
+                        s32 code = src[j] - 32;
+                        if (code == 0) {
+                            if (itemName != NULL) {
+                                strcat(dst, itemName);
+                            }
+                        } else if (code == 1) {
+                            if (itemQtyStr != NULL) {
+                                strcat(dst, itemQtyStr);
+                            }
+                        }
+                    }
+                } else {
+                    s32 symbolId = src[j];
+                    u8 *symbolStr = (u8 *)D_800C97D4 + *(&D_800C97D4->first[symbolId]);
+
+                    for (len = 0; dst[len] != 0; len++);
+
+                    k = 0;
+                    do {
+                        ch = symbolStr[k];
+                        dst[len] = ch;
+                        if (ch == 0) {
+                            break;
+                        }
+                        len++;
+                        k++;
+                    } while (1);
+                }
+            }
+
+            func_8009B358(1, -2, D_800DCB78);
+        } else {
+            func_8009B358(1, 43, NULL);
+        }
+
+        slot->unk70 = 0;
+        D_800C5D84 = 30;
+    } else if (func_800BED90(0, 0) != 0) {
+        slot->unk70 += func_800BD7A4(g_currentVehicle, D_800C4D4C);
+    }
+}
+
+void func_800BB4E8(void) {
+    s32 packedFlags;
+    u32 groundType;
+    s32 val1;
+    s32 val2;
+
+    if (g_currentVehicle < 10 || g_currentVehicle == 128) {
+        packedFlags = D_800C4D64->groundType | D_800C4D64->textureFlags << 8 | D_800C4D64->walkabilityFlags << 16;
+        if (D_800C4D54 == 1) {
+            val1 = func_800BE158(D_800C5C18);
+            val2 = func_800BDA78(val1, D_800C5D88);
+            if (val2 >= 0) {
+                u32 groundType = packedFlags & 0xFF;
+                if (groundType == 9 || groundType == 11 || groundType == 17) {
+                    func_800BDB5C(&D_800DBFB8[D_800C5C18], val2, 0);
+                }
+            }
+            if (func_800BDAE4(val1, 4) >= 0) {
+                u32 groundType = packedFlags & 0xFF;
+                if (groundType - 30 < 5 || groundType - 10 < 2) {
+                    func_800BDBE0(&D_800DBFB8[D_800C5C18], 1);
+                }
+            }
+        }
+        groundType = packedFlags & 0xFF;
+        if (groundType < 6) {
+            func_800BE1A8(&D_800DBFB8[D_800C5C18], groundType, D_800C4D4C * 8);
+        }
+        if (
+            D_800C4D78 >= 0
+            && D_800C4D78 < D_800C5B50
+            && D_800C4D78 != D_800C5D90
+            && D_800DBFB8[D_800C4D78].modelId == 93
+        ) {
+            func_800BE3D0(&D_800DBFB8[D_800C5C18], &D_800DBFB8[D_800C4D78]);
+        }
+        D_800C5D90 = D_800C4D78;
+    }
+
+    if (g_currentVehicle == VEHICLE_CHOCOBO || D_800C5BFC == 4) {
+        packedFlags = D_800C4D68->groundType | D_800C4D68->textureFlags << 8 | D_800C4D68->walkabilityFlags << 16;
+        if (D_800C5C38 == 1) {
+            val1 = func_800BE158(D_800C5C1C);
+            val2 = func_800BDA78(val1, D_800C5D8A);
+            if (val2 >= 0) {
+                u32 groundType = packedFlags & 0xFF;
+                if (groundType == 9 || groundType == 11 || groundType == 17) {
+                    func_800BDB5C(&D_800DBFB8[D_800C5C1C], val2, 1);
+                }
+            }
+            if (func_800BDAE4(val1, 4) >= 0) {
+                u32 groundType = packedFlags & 0xFF;
+                if (groundType - 30 < 5 || groundType - 10 < 2) {
+                    func_800BDBE0(&D_800DBFB8[D_800C5C1C], 2);
+                }
+            }
+        }
+        groundType = packedFlags & 0xFF;
+        if (groundType < 6) {
+            func_800BE1A8(&D_800DBFB8[D_800C5C1C], groundType, D_800C4D4C * 8);
+        }
+        if (D_800C5C20 >= 0) {
+            packedFlags = D_800C4D6C->groundType | D_800C4D6C->textureFlags << 8 | D_800C4D6C->walkabilityFlags << 16;
+            if (D_800C5C3C == 1) {
+                val1 = func_800BE158(D_800C5C20);
+                val2 = func_800BDA78(val1, D_800C5D8C);
+                if (val2 >= 0) {
+                    u32 groundType = packedFlags & 0xFF;
+                    if (groundType == 9 || groundType == 11 || groundType == 17) {
+                        func_800BDB5C(&D_800DBFB8[D_800C5C20], val2, 2);
+                    }
+                }
+                if (func_800BDAE4(val1, 4) >= 0) {
+                    u32 groundType = packedFlags & 0xFF;
+                    if (groundType - 30 < 5 || groundType - 10 < 2) {
+                        func_800BDBE0(&D_800DBFB8[D_800C5C20], 1);
+                    }
+                }
+            }
+            groundType = packedFlags & 0xFF;
+            if (groundType < 6) {
+                func_800BE1A8(&D_800DBFB8[D_800C5C20], groundType, D_800C4D4C * 8);
+            }
+        }
+    }
+
+    if (g_currentVehicle - 32 < 9 || g_currentVehicle == 132) {
+        u32 packedFlags = D_800C4D64->groundType | D_800C4D64->textureFlags << 8 | D_800C4D64->walkabilityFlags << 16;
+        if (D_800C4D64->groundType == 8) {
+            func_800BDC94(&D_800DBFB8[D_800C5C28]);
+        } else {
+            u32 groundType = packedFlags & 0xFF;
+            if (groundType - 30 < 5 || groundType - 10 < 2) {
+                if (D_800C4D4C != 0) {
+                    func_800BDBE0(&D_800DBFB8[D_800C5C28], 1);
+                }
+            } else if (
+                D_800C4D64->groundType - 27 >= 2U
+                && g_currentVehicle - 39 >= 2U
+            ) {
+                func_800BDDC4(&D_800DBFB8[D_800C5C28], 0);
+            }
+        }
+        if (
+            D_800C5D94 == 0
+            && D_800C4D4C != 0
+            && (D_800C5D98 < 0 || !isVibrationPlaying(D_800C5D98))
+        ) {
+            D_800C5D98 = startVibration(D_800C9E84, 1, 0xFF);
+        }
+        D_800C5D94 = D_800C4D4C;
+    }
+
+    if (g_currentVehicle == VEHICLE_BALAMB_GARDEN) {
+        u32 packedFlags = D_800C4D64->groundType | D_800C4D64->textureFlags << 8 | D_800C4D64->walkabilityFlags << 16;
+        if (D_800C4D64->groundType == 8) {
+            func_800BBD74(&D_800DBFB8[D_800C5C2C], D_800C4D4C);
+        } else {
+            u32 groundType = packedFlags & 0xFF;
+            if (groundType - 30 < 5 || groundType - 10 < 2) {
+                func_800BDEF4(&D_800DBFB8[D_800C5C2C], 0, 0);
+            }
+        }
+    }
+
+    if (g_currentVehicle == VEHICLE_RAGNAROK) {
+        u32 packedFlags = D_800C4D64->groundType | D_800C4D64->textureFlags << 8 | D_800C4D64->walkabilityFlags << 16;
+        if (D_800C4D64->groundType == 8) {
+            func_800BBD74(&D_800DBFB8[D_800C5C24], D_800C4D4C);
+        } else {
+            u32 groundType = packedFlags & 0xFF;
+            if (groundType - 30 < 5 || groundType - 10 < 2) {
+                func_800BBF0C(&D_800DBFB8[D_800C5C24]);
+            } else if (groundType == 9 || groundType == 17) {
+                func_800BC09C(&D_800DBFB8[D_800C5C24]);
+            }
+        }
+        if (D_800D23D8.header[0] - 5 >= 2U) {
+            func_800BE284(&D_800DBFB8[D_800C5C24]);
+        }
+    }
+
+    if (g_currentVehicle - 64 < 3) {
+        func_800BE040();
+    }
+
+    SetRotMatrix(&D_800C9838);
+    SetTransMatrix(&D_800C9838);
+}
 
 /**
  * @brief Spawn a mirrored particle pair (type 0x13) at ±0x320 angle offsets if visible.
