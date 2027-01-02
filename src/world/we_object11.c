@@ -175,7 +175,148 @@ static void func_800C0224(s32 idx, VECTOR *arg1, s32 arg2) {
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800C02D8);
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800C0CA4);
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800C0D00);
+
+void *func_800C0D00(s32 arg0, s32 arg1, ModelInstance *inst) {
+    ModelInstance **pInst;
+    ModelInstance **pLkp2;
+    void *addr;
+    void *addr2;
+    s32 val1;
+    s32 val2;
+    s32 i;
+    s32 j;
+    POLY_G3 *polyG3;
+    POLY_G4 *polyG4;
+    POLY_FT3 *polyFt3;
+    POLY_FT4 *polyFt4;
+
+    if (D_800DDB00[arg0] != NULL) {
+        return NULL;
+    }
+
+    pInst = &D_800DDB00[arg0];
+    *pInst = inst;
+    (*pInst)->model = D_800E1D58[arg1];
+    (*pInst)->renderFlags = 0;
+    (*pInst)->animFlags = 0;
+    (*pInst)->unk61 = 0xFF;
+    (*pInst)->heightOffset = 0;
+    (*pInst)->headBone = 0;
+    (*pInst)->bodyBone = 0;
+    (*pInst)->cachedAnimationStart = NO_ANIMATION_START;
+    (*pInst)->cachedPhase = 0xFFFF;
+    (*pInst)->bones = &(*pInst)->subBuffer;
+    FastMemCpy((*pInst)->bones, (*pInst)->model->boneTemplate, (*pInst)->model->boneCount * 0x40 + 0x40);
+    (*pInst)->animationCount = D_800E1D58[arg1]->animationCount;
+    (*pInst)->animationTable = D_800E1D58[arg1]->animationTable;
+    (*pInst)->animationStart = D_800E1D58[arg1]->animations;
+    (*pInst)->bones->rotation.vx = 0;
+    (*pInst)->bones->rotation.vy = 0;
+    (*pInst)->bones->rotation.vz = 0x400;
+    (*pInst)->bones->boneVector.vx = 0;
+    (*pInst)->bones->boneVector.vy = 0;
+    (*pInst)->bones->boneVector.vz = 0;
+    addr2 = (void *)&(*pInst)->bones[(*pInst)->model->boneCount + 2];
+    (*pInst)->primOrderIndices = addr2;
+
+    pLkp2 = pInst;
+    for (j = 0; j < D_800E1D58[arg1]->g3Count + D_800E1D58[arg1]->g4Count + D_800E1D58[arg1]->triangleCount + D_800E1D58[arg1]->quadCount; j++) {
+        (*pLkp2)->primOrderIndices[0] = 0;
+    }
+
+    addr2 += (D_800E1D58[arg1]->g3Count + D_800E1D58[arg1]->g4Count + D_800E1D58[arg1]->triangleCount + D_800E1D58[arg1]->quadCount) * 2;
+    val2 = (s32)addr2 & 3;
+    if (val2 != 0) {
+        val1 = (s32)addr2 + 4;
+        addr2 = (void *)val1 - val2;
+    }
+    D_800DDB00[arg0]->animationLength = D_800DDB00[arg0]->animationTable[0] * 0x10;
+    D_800DDB00[arg0]->posesPerFrame = D_800DDB00[arg0]->animationTable[1];
+    D_800DDB00[arg0]->animations = D_800DDB00[arg0]->animationStart;
+    D_800DDB00[arg0]->prims = addr2;
+    addr = addr2;
+
+    for (i = 0; i < 2; i++) {
+        D_800DDB00[arg0]->primBuffers[i] = addr;
+
+        polyG3 = addr;
+        for (j = 0; j < D_800E1D58[arg1]->g3Count; polyG3++, j++) {
+            func_8004D684(polyG3);
+            polyG3->r0 = D_800E1D58[arg1]->unk04[j].unkC.r;
+            polyG3->g0 = D_800E1D58[arg1]->unk04[j].unkC.g;
+            polyG3->b0 = D_800E1D58[arg1]->unk04[j].unkC.b;
+            polyG3->r1 = D_800E1D58[arg1]->unk04[j].unk10.r;
+            polyG3->g1 = D_800E1D58[arg1]->unk04[j].unk10.g;
+            polyG3->b1 = D_800E1D58[arg1]->unk04[j].unk10.b;
+            polyG3->r2 = D_800E1D58[arg1]->unk04[j].unk14.r;
+            polyG3->g2 = D_800E1D58[arg1]->unk04[j].unk14.g;
+            polyG3->b2 = D_800E1D58[arg1]->unk04[j].unk14.b;
+        }
+
+        polyG4 = (POLY_G4 *)polyG3;
+        for (j = 0; j < D_800E1D58[arg1]->g4Count; polyG4++, j++) {
+            func_8004D6C4(polyG4);
+            polyG4->r0 = D_800E1D58[arg1]->unk08[j].unk10.r;
+            polyG4->g0 = D_800E1D58[arg1]->unk08[j].unk10.g;
+            polyG4->b0 = D_800E1D58[arg1]->unk08[j].unk10.b;
+            polyG4->r1 = D_800E1D58[arg1]->unk08[j].unk14.r;
+            polyG4->g1 = D_800E1D58[arg1]->unk08[j].unk14.g;
+            polyG4->b1 = D_800E1D58[arg1]->unk08[j].unk14.b;
+            polyG4->r2 = D_800E1D58[arg1]->unk08[j].unk18.r;
+            polyG4->g2 = D_800E1D58[arg1]->unk08[j].unk18.g;
+            polyG4->b2 = D_800E1D58[arg1]->unk08[j].unk18.b;
+            polyG4->r3 = D_800E1D58[arg1]->unk08[j].unk1C.r;
+            polyG4->g3 = D_800E1D58[arg1]->unk08[j].unk1C.g;
+            polyG4->b3 = D_800E1D58[arg1]->unk08[j].unk1C.b;
+        }
+
+        addr = polyG4;
+        polyFt3 = addr;
+        for (j = 0; j < D_800E1D58[arg1]->triangleCount; polyFt3++, j++) {
+            func_8004D664(addr);
+            polyFt3->r0 = D_800E1D58[arg1]->triangles[j].unk10.r;
+            polyFt3->g0 = D_800E1D58[arg1]->triangles[j].unk10.g;
+            polyFt3->b0 = D_800E1D58[arg1]->triangles[j].unk10.b;
+            polyFt3->pad1 = D_800E1D58[arg1]->triangles[j].unk10.cd;
+            polyFt3->tpage = D_800E1D58[arg1]->triangles[j].unkE;
+            polyFt3->clut = D_800E1D58[arg1]->triangles[j].unkC;
+            *(s16 *)&polyFt3->u0 = D_800E1D58[arg1]->triangles[j].unk6;
+            *(s16 *)&polyFt3->u1 = D_800E1D58[arg1]->triangles[j].unk8;
+            *(s16 *)&polyFt3->u2 = D_800E1D58[arg1]->triangles[j].unkA;
+            addr += sizeof(POLY_FT3);
+        }
+
+        polyFt4 = addr;
+        for (j = 0; j < D_800E1D58[arg1]->quadCount; polyFt4++, j++) {
+            func_8004D6A4(addr);
+            polyFt4->r0 = D_800E1D58[arg1]->quads[j].unk14.r;
+            polyFt4->g0 = D_800E1D58[arg1]->quads[j].unk14.g;
+            polyFt4->b0 = D_800E1D58[arg1]->quads[j].unk14.b;
+            polyFt4->pad1 = D_800E1D58[arg1]->quads[j].unk14.cd;
+            polyFt4->tpage = D_800E1D58[arg1]->quads[j].unk12;
+            polyFt4->clut = D_800E1D58[arg1]->quads[j].unk10;
+            *(s16 *)&polyFt4->u0 = D_800E1D58[arg1]->quads[j].unk8;
+            *(s16 *)&polyFt4->u1 = D_800E1D58[arg1]->quads[j].unkA;
+            *(s16 *)&polyFt4->u2 = D_800E1D58[arg1]->quads[j].unkC;
+            *(s16 *)&polyFt4->u3 = D_800E1D58[arg1]->quads[j].unkE;
+            addr += sizeof(POLY_FT4);
+        }
+    }
+
+    D_800DDB00[arg0]->unk10.vx = 0;
+    D_800DDB00[arg0]->unk10.vy = 0x190;
+    D_800DDB00[arg0]->unk10.vz = 0;
+    D_800DDB00[arg0]->unk18.vx = 0;
+    D_800DDB00[arg0]->unk18.vy = 0;
+    D_800DDB00[arg0]->unk18.vz = 0;
+    D_800DDB00[arg0]->unk20.vx = ONE;
+    D_800DDB00[arg0]->unk20.vy = ONE;
+    D_800DDB00[arg0]->unk20.vz = ONE;
+    D_800DDB00[arg0]->unk50 = 0;
+    D_800DDB00[arg0]->animationPhase = 0;
+    return addr;
+}
+
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800C1718);
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800C17E4);
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800C22B0);
