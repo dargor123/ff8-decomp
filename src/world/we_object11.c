@@ -348,7 +348,25 @@ static s32 *func_800C1718(s32 idx, Model *model, ModelInstance *inst) {
 }
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800C17E4);
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800C22B0);
+
+static u8 *func_800C22B0(s32 idx, u32 arg1) {
+    u8 *result;
+    switch (arg1) {
+    case 0x1C:
+        result = (u8 *)&D_800DDB00[idx]->bones[D_800DDB00[idx]->headBone + 1].rotation;
+        break;
+    case 0x1D:
+        result = (u8 *)&D_800DDB00[idx]->bones[D_800DDB00[idx]->bodyBone + 1].rotation;
+        break;
+    case 0x1E:
+        result = (u8 *)&D_800DDB00[idx]->bones[D_800DDB00[idx]->bodyBone + 1].transform.t;
+        break;
+    case 0x1F:
+        result = D_800DDB00[idx]->unk30.m;
+        break;
+    }
+    return result;
+}
 
 void func_800C239C(s32 arg0, s32 arg1, void *arg2, s32 unused) {
     s32 i;
@@ -477,7 +495,31 @@ void func_800C239C(s32 arg0, s32 arg1, void *arg2, s32 unused) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800C2B04);
+void func_800C2B04(s32 idx, s32 arg1, u32 arg2, s32 unused) {
+    ModelInstance *slot = D_800DDB00[idx];
+    s32 i;
+    s32 j;
+    s32 sum;
+    s32 prodSum;
+
+    if (slot->model != NO_MODEL) {
+        j = 2;
+        if (arg1 == 13) {
+            prodSum = 0;
+            sum = 0;
+            for (i = 0; i < arg2; i++) {
+                sum += slot->animationTable[j - 2];
+                prodSum += slot->animationTable[j - 2] * slot->animationTable[j - 1];
+                j += 2;
+            }
+            D_800DDB00[idx]->animationLength = D_800DDB00[idx]->animationTable[j - 2] * 16;
+            D_800DDB00[idx]->posesPerFrame = D_800DDB00[idx]->animationTable[j - 1];
+            D_800DDB00[idx]->animationStart = prodSum + sum + D_800DDB00[idx]->animations;
+            D_800DDB00[idx]->unk50 = 0;
+        }
+    }
+}
+
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800C2C00);
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800C3278);
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800C3674);
